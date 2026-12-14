@@ -1,0 +1,85 @@
+=== Tes tahap 04 - Linked List, Pointer, CRUD, CSV ===
+PASS empty: isEmpty true
+PASS empty: count 0
+PASS empty: findById nullptr
+PASS empty: containsId false
+PASS empty: deleteById false
+PASS empty: deleteFront false
+PASS empty: deleteBack false
+PASS empty: updateById false
+PASS empty: updateById memberi pesan
+PASS empty: traverse menampilkan list kosong
+PASS empty: clear aman
+PASS satu: insert berhasil
+PASS satu: count 1
+PASS satu: head K15-A
+PASS satu: findById menemukan
+PASS satu: update berhasil
+PASS satu: update nilai berlaku
+PASS satu: update invalid diterima sebagai status
+PASS satu: status INVALID setelah update
+PASS satu: deleteFront berhasil
+PASS satu: removed = K15-A
+PASS satu: list kosong setelah hapus
+PASS banyak: count 3
+PASS banyak: urutan A,B,C
+PASS banyak: pointer next B ke C
+PASS duplikat: insertBack ditolak
+PASS duplikat: count tetap 3
+PASS insertFront: Z di awal
+PASS insertAfter: X setelah A
+PASS duplikat: update ke ID lain ditolak
+PASS duplikat: update memberi pesan
+PASS tidak ditemukan: update false
+PASS tidak ditemukan: findById nullptr
+PASS tidak ditemukan: containsId false
+PASS hapus awal: A
+PASS hapus awal: urutan sisa
+PASS hapus akhir: E
+PASS hapus akhir: urutan sisa
+PASS hapus tengah: C
+PASS hapus tengah: urutan sisa
+PASS hapus head by ID: B
+PASS hapus head by ID: D tersisa
+PASS hapus tail by ID: D
+PASS hapus semua: list kosong
+PASS hapus semua: hapus ulang false
+PASS csv utama: loaded 30
+PASS csv utama: data_lines 30
+PASS csv utama: skipped 0
+PASS csv utama: duplicates 0
+PASS csv utama: tanpa error/peringatan
+PASS csv utama: count 30
+PASS csv utama: semua status VALID
+PASS csv utama: semua ID unik
+PASS csv utama: K15-001 ditemukan
+PASS csv utama: K15-030 ditemukan
+PASS csv gagal parse: loaded 3
+PASS csv gagal parse: data_lines 6
+PASS csv gagal parse: skipped 3
+PASS csv gagal parse: duplicates 1
+PASS csv gagal parse: lapor baris 4 (angka)
+PASS csv gagal parse: lapor baris 5 (kolom)
+PASS csv gagal parse: lapor baris 6 (duplikat)
+PASS csv gagal parse: hanya record valid utuh masuk
+PASS csv gagal parse: record parsial tidak masuk
+PASS csv gagal parse: kolom kurang tidak masuk
+PASS csv gagal parse: K15-901 ada
+PASS csv gagal parse: K15-902 ada
+PASS csv gagal parse: K15-905 ada
+PASS csv status: loaded 5
+PASS csv status: skipped 0
+PASS csv status: count 5
+PASS csv status: K15-911 VALID
+PASS csv status: K15-912 INVALID (kebutuhan 0)
+PASS csv status: K15-913 DATA_INCOMPLETE (stok kosong)
+PASS csv status: stok kosong bukan 0
+PASS csv status: K15-914 INVALID (urgensi 7)
+PASS csv status: K15-915 INVALID (tahap bunga)
+PASS move: source kosong
+PASS move: target memiliki 2 node
+PASS move assignment: jumlah benar
+PASS move assignment: data terbawa
+
+checks=81 failures=0
+RESULT: PASS

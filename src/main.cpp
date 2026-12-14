@@ -1,6 +1,6 @@
-// K15 - Aplikasi console tahap 05: CRUD, Linear Search manual, Selection Sort
-// manual, ranking VALID, dan demonstrasi Call Stack runtime. Scoring M1/M2
-// final, stack riwayat, dan file handling menyusul pada tahap berikutnya.
+// K15 - Aplikasi console tahap 06: CRUD, Linear Search manual, Selection Sort
+// manual, ranking VALID, Call Stack runtime, dan modul skor M1 (Kebutuhan).
+// Integrasi M2/skor akhir penuh, stack riwayat, dan file handling menyusul.
 // Dataset bersifat sintetis/fiktif untuk simulasi UAS.
 
 #include <cmath>
@@ -13,6 +13,7 @@
 #include "candidate.h"
 #include "csv_loader.h"
 #include "linked_list.h"
+#include "m1.h"
 #include "ranking.h"
 #include "searching.h"
 #include "sorting.h"
@@ -104,6 +105,7 @@ void printMenu() {
               << "8. Hitung jumlah record\n"
               << "9. Kosongkan list\n"
               << "10. Ranking VALID (Selection Sort + Call Stack)\n"
+              << "11. Hitung skor M1 Kebutuhan (bobot 50/30/20)\n"
               << "0. Keluar\n"
               << "Pilih menu: ";
 }
@@ -269,6 +271,14 @@ void handleShowRanking(const LinkedList& list) {
     k15::showRanking(list, std::cout, &std::cout);
 }
 
+void handleShowM1(const LinkedList& list) {
+    std::vector<Candidate> records;
+    const k15::M1Summary summary = k15::computeM1FromList(list, records);
+    k15::printM1Summary(std::cout, summary);
+    k15::printM1Table(std::cout, records);
+    std::cout << "Catatan: skor M1 adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+}
+
 int readMenuChoice() {
     std::string input;
     if (!readLine("", input)) return -1;
@@ -335,6 +345,9 @@ int runInteractive() {
                 break;
             case 10:
                 handleShowRanking(list);
+                break;
+            case 11:
+                handleShowM1(list);
                 break;
             case 0:
                 std::cout << "Keluar. Membebaskan memori linked list...\n";
@@ -438,6 +451,21 @@ int runDemo05() {
     return 0;
 }
 
+int runDemo06() {
+    LinkedList list;
+    const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(report);
+
+    std::vector<Candidate> records;
+    const k15::M1Summary summary = k15::computeM1FromList(list, records);
+    k15::printM1Summary(std::cout, summary);
+    k15::printM1Table(std::cout, records);
+
+    std::cout << "Contoh manual K15-026: 0.5*100 + 0.3*81.1487 + 0.2*80 = 90.3446\n";
+    std::cout << "Catatan: skor M1 adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -446,6 +474,9 @@ int main(int argc, char** argv) {
     }
     if (argc > 1 && std::string(argv[1]) == "--demo05") {
         return runDemo05();
+    }
+    if (argc > 1 && std::string(argv[1]) == "--demo06") {
+        return runDemo06();
     }
     return runInteractive();
 }

@@ -1,0 +1,38 @@
+Muat CSV: data/dataset_synthetic.csv
+  baris data=30 loaded=30 skipped=0 duplicates=0
+M1 ringkasan: total=30 valid=30 excluded=0
+  defisit min=0.00 max=3850.98
+  luas    min=0.58 max=27.74
+ID      Status               Defisit    Sk.Keb     Luas   Sk.Luas  Tahap        Sk.Tahap       M1
+K15-001 VALID                 197.94      5.14     1.26      2.50  vegetatif      100.00    23.32
+K15-002 VALID                  41.44      1.08     1.79      4.46  awal            60.00    13.87
+K15-003 VALID                 198.56      5.16     2.02      5.30  generatif       80.00    20.17
+K15-004 VALID                   0.00      0.00     1.80      4.49  pascapanen       0.00     1.35
+K15-005 VALID                 161.11      4.18     2.92      8.62  awal            60.00    16.68
+K15-006 VALID                  27.99      0.73     1.86      4.71  pascapanen       0.00     1.78
+K15-007 VALID                   0.00      0.00    11.49     40.17  pascapanen       0.00    12.05
+K15-008 VALID                   0.00      0.00     0.66      0.29  vegetatif      100.00    20.09
+K15-009 VALID                  70.21      1.82     2.32      6.41  generatif       80.00    18.83
+K15-010 VALID                 499.89     12.98     5.99     19.92  awal            60.00    24.47
+K15-011 VALID                  58.86      1.53     0.58      0.00  vegetatif      100.00    20.76
+K15-012 VALID                 955.74     24.82    26.16     94.18  vegetatif      100.00    60.66
+K15-013 VALID                3271.49     84.95    26.07     93.85  generatif       80.00    86.63
+K15-014 VALID                 206.37      5.36     1.78      4.42  vegetatif      100.00    24.00
+K15-015 VALID                   0.00      0.00     0.80      0.81  awal            60.00    12.24
+K15-016 VALID                  28.22      0.73     0.59      0.04  generatif       80.00    16.38
+K15-017 VALID                 261.67      6.79     3.36     10.24  vegetatif      100.00    26.47
+K15-018 VALID                 345.93      8.98     2.08      5.52  generatif       80.00    22.15
+K15-019 VALID                 136.54      3.55     3.63     11.23  awal            60.00    17.14
+K15-020 VALID                 634.21     16.47     5.71     18.89  generatif       80.00    29.90
+K15-021 VALID                  67.82      1.76     1.35      2.84  vegetatif      100.00    21.73
+K15-022 VALID                   0.00      0.00     1.37      2.91  awal            60.00    12.87
+K15-023 VALID                1386.31     36.00    27.74    100.00  vegetatif      100.00    68.00
+K15-024 VALID                 722.76     18.77     4.66     15.02  vegetatif      100.00    33.89
+K15-025 VALID                 136.20      3.54     7.55     25.66  pascapanen       0.00     9.47
+K15-026 VALID                3850.98    100.00    22.62     81.15  generatif       80.00    90.34
+K15-027 VALID                 823.29     21.38     7.04     23.78  awal            60.00    29.82
+K15-028 VALID                1217.69     31.62    27.06     97.50  pascapanen       0.00    45.06
+K15-029 VALID                   0.00      0.00     2.63      7.55  generatif       80.00    18.26
+K15-030 VALID                 906.39     23.54    24.82     89.25  vegetatif      100.00    58.54
+Contoh manual K15-026: 0.5*100 + 0.3*81.1487 + 0.2*80 = 90.3446
+Catatan: skor M1 adalah simulasi UAS, bukan rekomendasi agronomi.

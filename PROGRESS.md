@@ -4,7 +4,7 @@
 **Tema:** Optimalisasi Distribusi Pupuk
 **Model AI:** Big Pickle melalui OpenCode (satu-satunya yang diizinkan)
 **Kebijakan biaya:** Full gratis; tanpa commit/push/publikasi tanpa persetujuan eksplisit.
-**Update terakhir:** Praktik 05 — Sorting manual, Searching manual, dan Call Stack.
+**Update terakhir:** Praktik 06 — Implementasi formula M1 (skor Kebutuhan).
 
 ---
 
@@ -17,7 +17,7 @@
 | 03 | Generator 30 data sintetis C++17 | **Selesai** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (tepat 30 record, seed 42), `docs/data_dictionary.md`. Kompilasi & run PASS; 30 ID unik; reproducible via hash. |
 | 04 | Pointer, Linked List, dan CRUD | **Selesai** | `src/candidate.*`, `src/linked_list.*`, `src/csv_loader.*`, `src/main.cpp`, `tests/test_stage04.cpp`, fixture; build PASS, tes 81/81 PASS, ASan/UBSan bersih, CSV 30 loaded. |
 | 05 | Sorting, Searching, dan Call Stack | **Selesai** | `src/sorting.*`, `src/searching.*`, `src/ranking.*`, `src/main.cpp`, `tests/test_stage05.cpp`, `docs/algorithm_notes.md`. Build PASS, 33/33 tes PASS, ASan/UBSan bersih, regresi 04 81/81 PASS, demo ranking 30 VALID. |
-| 06 | Implementasi formula M1 | Belum mulai | — |
+| 06 | Implementasi formula M1 | **Selesai** | `src/m1.*`, `tests/test_stage06.cpp`, `docs/m1_method.md`; build PASS, 53/53 tes PASS, ASan/UBSan bersih, regresi 04/05 PASS, M1 K15-026=90.34. |
 | 07 | Implementasi formula M2 | Belum mulai | — |
 | 08 | Integrasi M1/M2, skor akhir, dan menu | Belum mulai | — |
 | 09 | Stack, riwayat, dan file handling | Belum mulai | — |
@@ -158,6 +158,32 @@
 
 **Masalah tersisa:** Formula M1/M2 dan skor akhir belum ada (tahap 06–08). `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
 
+### Tahap 06 — Implementasi formula M1 — SELESAI
+
+**File dibuat/diubah:**
+- `src/m1.h`, `src/m1.cpp` — modul M1: `normalizeBenefit`, `normalizeCost`, `scoreKebutuhan` (defisit URGENCY→BENEFIT), `scoreLuas` (BENEFIT), `stageCategoryScore` (rubrik awal=60/vegetatif=100/generatif=80/pascapanen=0, tak dikenal → false), `urgencyOrdinalScore` (0,25,50,75,100), `aggregateM1` (0.50/0.30/0.20), `computeM1`/`computeM1FromList` (normalisasi min–maks hanya antar VALID, max==min → 50, excluded tidak diberi skor), serta `printM1Summary`/`printM1Table` (2 desimal).
+- `tests/test_stage06.cpp` — 53 pemeriksaan: min/maks/tengah/clamp, max==min benefit & cost, batas seluruh kategori, kategori tak dikenal/kosong, ordinal urgensi, contoh agregasi manual, pengecualian INVALID/DATA_INCOMPLETE, list kosong, dan dataset 30 record (K15-026 M1=90.3446; K15-023 luas=100; K15-011 luas=0; K15-004 defisit/tahap=0).
+- `src/main.cpp` — menu 11 "Hitung skor M1" (`handleShowM1`) dan mode `--demo06`; fungsi lain tidak diubah.
+- `docs/m1_method.md` — rumus, bobot, contoh perhitungan, asumsi, keterbatasan, fungsi konversi, dan bukti uji.
+- `logs/stage06_build_app.log`, `stage06_build_test.log`, `stage06_build_san.log`, `stage06_test.log`, `stage06_test_san.log`, `stage06_app.log`, `stage06_menu.log`, `stage06_regress_test04.log`, `stage06_regress_test05.log`.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp src/main.cpp -o build/k15_app` → exit 0, log build 0 byte (tanpa warning/error).
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp tests/test_stage06.cpp -o build/test_stage06` → exit 0, tanpa warning/error.
+- `./build/test_stage06` → `checks=53 failures=0`, `RESULT: PASS`.
+- `g++ ... -fsanitize=address,undefined ...` lalu `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test_stage06_san` → exit 0, `RESULT: PASS`, tanpa laporan error/leak.
+- `./build/k15_app --demo06` → loaded=30, total=30 valid=30 excluded=0, defisit min=0.00 max=3850.98, luas min=0.58 max=27.74, K15-026 M1=90.34.
+- `printf '1\n11\n0\n' | ./build/k15_app` → menu M1 menampilkan 30 VALID, keluar tanpa crash.
+- Regresi `./build/test_stage04` → `checks=81 failures=0`; `./build/test_stage05` → `checks=33 failures=0`.
+
+**Hasil:** **PASS** untuk build app/test, 53/53 tes M1, ASan/UBSan bersih, demo M1, smoke menu, dan regresi tahap 04/05. Bobot M1 tetap 50/30/20 (total 100%); presisi internal penuh, tampilan 2 desimal; hanya VALID dihitung.
+
+**Batasan jujur tahap ini:**
+- M2, skor akhir `S=0.50M1+0.50M2`, dan integrasi penuh ke ranking baru dilakukan tahap 07–08. Ranking tahap 05 masih memakai fallback defisit dan `m1=0` (belum diintegrasikan).
+- `normalizeCost` dan ordinal urgensi disiapkan/diuji untuk M2, belum dipakai menghitung M2.
+
+**Masalah tersisa:** M2 dan skor akhir belum ada (tahap 07–08). `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
+
 ---
 
 ## Aturan update
@@ -165,4 +191,4 @@
 Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail bukti aktual (perintah, hasil `PASS`/`FAIL`/`NOT RUN`, file yang diubah). Jangan menulis status selesai tanpa bukti eksekusi.
 
 ## 2026-12-14 — Catatan Tahap 05 (diselesaikan)
-Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06–12 belum dimulai.
+Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07–12 belum dimulai.
