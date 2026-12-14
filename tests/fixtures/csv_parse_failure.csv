@@ -1,0 +1,7 @@
+id,nama_lokasi,kebutuhan_pupuk_kg,luas_lahan_ha,tahap_pertumbuhan,stok_pupuk_kg,jarak_km,urgensi_level,status,data_origin,seed
+K15-901,Desa Fiktif Uji 01,100.00,1.00,awal,50.00,1.00,1,VALID,SYNTHETIC,42
+K15-902,Desa Fiktif Uji 02,200.00,2.00,vegetatif,100.00,2.00,2,VALID,SYNTHETIC,42
+K15-903,Desa Fiktif Uji 03,abc,1.00,awal,50.00,1.00,1,VALID,SYNTHETIC,42
+K15-904,Desa Fiktif Uji 04,100.00,1.00,awal,50.00,1.00
+K15-901,Desa Fiktif Duplikat,100.00,1.00,awal,50.00,1.00,1,VALID,SYNTHETIC,42
+K15-905,Desa Fiktif Uji 05,300.00,3.00,generatif,150.00,3.00,3,VALID,SYNTHETIC,42

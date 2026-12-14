@@ -1,0 +1,6 @@
+id,nama_lokasi,kebutuhan_pupuk_kg,luas_lahan_ha,tahap_pertumbuhan,stok_pupuk_kg,jarak_km,urgensi_level,status,data_origin,seed
+K15-911,Desa Fiktif Status 11,100.00,1.00,awal,50.00,1.00,1,VALID,SYNTHETIC,42
+K15-912,Desa Fiktif Status 12,0.00,1.00,awal,50.00,1.00,1,INVALID,SYNTHETIC,42
+K15-913,Desa Fiktif Status 13,100.00,1.00,awal,,1.00,1,DATA_INCOMPLETE,SYNTHETIC,42
+K15-914,Desa Fiktif Status 14,100.00,1.00,awal,50.00,1.00,7,INVALID,SYNTHETIC,42
+K15-915,Desa Fiktif Status 15,100.00,1.00,bunga,50.00,1.00,1,INVALID,SYNTHETIC,42

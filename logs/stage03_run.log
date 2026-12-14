@@ -1,0 +1,9 @@
+records=30 seed=42 output=data/dataset_synthetic.csv
+tahap: awal=7 vegetatif=10 generatif=8 pascapanen=5
+urgensi: 0=11 1=7 2=8 3=3 4=1
+kebutuhan_kg min=78.75 max=9403.53
+luas_ha min=0.58 max=27.74
+stok_kg min=0.00 max=8017.22
+jarak_km min=0.00 max=39.57
+rasio_stok min=0.00 max=1.40
+defisit_kg min=0.00 max=3850.98

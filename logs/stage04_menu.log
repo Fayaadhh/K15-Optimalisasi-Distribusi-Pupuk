@@ -1,0 +1,38 @@
+
+=== K15 - Optimalisasi Distribusi Pupuk (CRUD Linked List) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record (berdasarkan ID)
+7. Hitung jumlah record
+8. Kosongkan list
+0. Keluar
+Pilih menu: Muat CSV: data/dataset_synthetic.csv
+  baris data=30 loaded=30 skipped=0 duplicates=0
+Jumlah record di list: 30
+
+=== K15 - Optimalisasi Distribusi Pupuk (CRUD Linked List) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record (berdasarkan ID)
+7. Hitung jumlah record
+8. Kosongkan list
+0. Keluar
+Pilih menu: Jumlah record: 30
+
+=== K15 - Optimalisasi Distribusi Pupuk (CRUD Linked List) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record (berdasarkan ID)
+7. Hitung jumlah record
+8. Kosongkan list
+0. Keluar
+Pilih menu: Keluar. Membebaskan memori linked list...

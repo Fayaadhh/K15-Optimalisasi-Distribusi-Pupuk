@@ -1,0 +1,384 @@
+// K15 - Aplikasi console tahap 04: Pointer, Linked List manual, dan CRUD.
+// Scoring, sorting, searching lanjutan, stack, dan file handling menyusul
+// pada tahap berikutnya. Dataset bersifat sintetis/fiktif untuk simulasi UAS.
+
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <string>
+
+#include "candidate.h"
+#include "csv_loader.h"
+#include "linked_list.h"
+
+namespace {
+
+using k15::Candidate;
+using k15::CsvLoadReport;
+using k15::LinkedList;
+using k15::URGENCY_MISSING;
+
+const char* const DEFAULT_DATASET = "data/dataset_synthetic.csv";
+
+std::string trim(const std::string& s) {
+    std::size_t begin = 0;
+    while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t')) ++begin;
+    std::size_t end = s.size();
+    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t')) --end;
+    return s.substr(begin, end - begin);
+}
+
+bool readLine(const std::string& prompt, std::string& out) {
+    std::cout << prompt;
+    if (!std::getline(std::cin, out)) {
+        std::cout << "\n(EOF: keluar)\n";
+        return false;
+    }
+    out = trim(out);
+    return true;
+}
+
+bool parseDoubleInput(const std::string& token, double& out) {
+    if (k15::isMissingToken(token)) {
+        out = std::numeric_limits<double>::quiet_NaN();
+        return true;
+    }
+    try {
+        std::size_t consumed = 0;
+        const double value = std::stod(token, &consumed);
+        if (consumed != token.size() || !std::isfinite(value)) return false;
+        out = value;
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+bool parseIntInput(const std::string& token, int& out) {
+    if (k15::isMissingToken(token)) {
+        out = URGENCY_MISSING;
+        return true;
+    }
+    try {
+        std::size_t consumed = 0;
+        const long long value = std::stoll(token, &consumed);
+        if (consumed != token.size()) return false;
+        if (value < static_cast<long long>(std::numeric_limits<int>::min()) ||
+            value > static_cast<long long>(std::numeric_limits<int>::max())) {
+            return false;
+        }
+        // Nilai di luar 0-4 tetap disimpan agar divalidasi menjadi INVALID.
+        out = static_cast<int>(value);
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+void printReport(const CsvLoadReport& report) {
+    std::cout << "Muat CSV: " << report.path << "\n"
+              << "  baris data=" << report.data_lines
+              << " loaded=" << report.loaded
+              << " skipped=" << report.skipped
+              << " duplicates=" << report.duplicates << "\n";
+    for (const std::string& error : report.errors) {
+        std::cout << "  ! " << error << "\n";
+    }
+}
+
+void printMenu() {
+    std::cout << "\n=== K15 - Optimalisasi Distribusi Pupuk (CRUD Linked List) ===\n"
+              << "1. Muat 30 record dari CSV\n"
+              << "2. Tampilkan semua record\n"
+              << "3. Tambah record\n"
+              << "4. Ubah record (berdasarkan ID)\n"
+              << "5. Hapus record (berdasarkan ID)\n"
+              << "6. Cari record (berdasarkan ID)\n"
+              << "7. Hitung jumlah record\n"
+              << "8. Kosongkan list\n"
+              << "0. Keluar\n"
+              << "Pilih menu: ";
+}
+
+bool inputNewCandidate(Candidate& c) {
+    std::string input;
+
+    if (!readLine("ID (mis. K15-031): ", input)) return false;
+    c.id = input;
+    if (!readLine("Nama lokasi: ", input)) return false;
+    c.nama_lokasi = input;
+
+    if (!readLine("Kebutuhan pupuk (kg/periode): ", input)) return false;
+    if (!parseDoubleInput(input, c.kebutuhan_pupuk_kg)) {
+        std::cout << "Kebutuhan bukan angka yang sah.\n";
+        return false;
+    }
+
+    if (!readLine("Luas lahan (ha): ", input)) return false;
+    if (!parseDoubleInput(input, c.luas_lahan_ha)) {
+        std::cout << "Luas lahan bukan angka yang sah.\n";
+        return false;
+    }
+
+    if (!readLine("Tahap (awal/vegetatif/generatif/pascapanen): ", input)) return false;
+    c.tahap_pertumbuhan = input;
+
+    if (!readLine("Stok pupuk (kg): ", input)) return false;
+    if (!parseDoubleInput(input, c.stok_pupuk_kg)) {
+        std::cout << "Stok bukan angka yang sah.\n";
+        return false;
+    }
+
+    if (!readLine("Jarak distribusi (km): ", input)) return false;
+    if (!parseDoubleInput(input, c.jarak_km)) {
+        std::cout << "Jarak bukan angka yang sah.\n";
+        return false;
+    }
+
+    if (!readLine("Urgensi level (0-4): ", input)) return false;
+    if (!parseIntInput(input, c.urgensi_level)) {
+        std::cout << "Urgensi bukan bilangan bulat yang sah.\n";
+        return false;
+    }
+
+    return true;
+}
+
+void handleUpdate(LinkedList& list) {
+    std::string targetId;
+    if (!readLine("ID yang diubah: ", targetId)) return;
+
+    k15::Node* target = list.findById(targetId);
+    if (target == nullptr) {
+        std::cout << "Data tidak ditemukan: " << targetId << "\n";
+        return;
+    }
+
+    Candidate updated = target->data;
+    std::string input;
+
+    std::cout << "Kosongkan input untuk mempertahankan nilai lama.\n";
+    if (!readLine("ID baru [" + updated.id + "]: ", input)) return;
+    if (!input.empty()) updated.id = input;
+
+    if (!readLine("Nama baru [" + updated.nama_lokasi + "]: ", input)) return;
+    if (!input.empty()) updated.nama_lokasi = input;
+
+    if (!readLine("Kebutuhan baru: ", input)) return;
+    if (!input.empty() && !parseDoubleInput(input, updated.kebutuhan_pupuk_kg)) {
+        std::cout << "Kebutuhan bukan angka yang sah. Perubahan dibatalkan.\n";
+        return;
+    }
+
+    if (!readLine("Luas baru: ", input)) return;
+    if (!input.empty() && !parseDoubleInput(input, updated.luas_lahan_ha)) {
+        std::cout << "Luas bukan angka yang sah. Perubahan dibatalkan.\n";
+        return;
+    }
+
+    if (!readLine("Tahap baru: ", input)) return;
+    if (!input.empty()) updated.tahap_pertumbuhan = input;
+
+    if (!readLine("Stok baru: ", input)) return;
+    if (!input.empty() && !parseDoubleInput(input, updated.stok_pupuk_kg)) {
+        std::cout << "Stok bukan angka yang sah. Perubahan dibatalkan.\n";
+        return;
+    }
+
+    if (!readLine("Jarak baru: ", input)) return;
+    if (!input.empty() && !parseDoubleInput(input, updated.jarak_km)) {
+        std::cout << "Jarak bukan angka yang sah. Perubahan dibatalkan.\n";
+        return;
+    }
+
+    if (!readLine("Urgensi baru (0-4): ", input)) return;
+    if (!input.empty() && !parseIntInput(input, updated.urgensi_level)) {
+        std::cout << "Urgensi bukan bilangan bulat yang sah. Perubahan dibatalkan.\n";
+        return;
+    }
+
+    std::string error;
+    if (list.updateById(targetId, updated, &error)) {
+        k15::Node* refreshed = list.findById(updated.id);
+        const std::string status = refreshed != nullptr ? refreshed->data.status : updated.status;
+        std::cout << "Record diperbarui. Status: " << status << "\n";
+    } else {
+        std::cout << "Gagal memperbarui: " << error << "\n";
+    }
+}
+
+void handleDelete(LinkedList& list) {
+    std::string id;
+    if (!readLine("ID yang dihapus: ", id)) return;
+
+    std::string confirm;
+    if (!readLine("Yakin hapus " + id + "? (y/n): ", confirm)) return;
+    if (confirm != "y" && confirm != "Y") {
+        std::cout << "Dibatalkan.\n";
+        return;
+    }
+
+    Candidate removed;
+    if (list.deleteById(id, &removed)) {
+        std::cout << "Dihapus: " << removed.id << " - " << removed.nama_lokasi << "\n";
+    } else {
+        std::cout << "Data tidak ditemukan: " << id << "\n";
+    }
+}
+
+void handleFind(const LinkedList& list) {
+    std::string id;
+    if (!readLine("ID yang dicari: ", id)) return;
+
+    k15::Node* node = list.findById(id);
+    if (node == nullptr) {
+        std::cout << "Data tidak ditemukan: " << id << "\n";
+        return;
+    }
+    k15::printCandidateTableHeader(std::cout);
+    k15::printCandidateRow(std::cout, node->data);
+}
+
+int readMenuChoice() {
+    std::string input;
+    if (!readLine("", input)) return -1;
+    try {
+        std::size_t consumed = 0;
+        const int value = std::stoi(input, &consumed);
+        if (consumed != input.size()) return -99;
+        return value;
+    } catch (const std::exception&) {
+        return -99;
+    }
+}
+
+int runInteractive() {
+    LinkedList list;
+    bool running = true;
+
+    while (running) {
+        printMenu();
+        const int choice = readMenuChoice();
+        if (choice == -1) break;
+
+        switch (choice) {
+            case 1: {
+                const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+                printReport(report);
+                std::cout << "Jumlah record di list: " << list.count() << "\n";
+                break;
+            }
+            case 2:
+                list.traverse(std::cout);
+                break;
+            case 3: {
+                Candidate c;
+                if (inputNewCandidate(c)) {
+                    k15::Node* node = list.insertBack(c);
+                    if (node == nullptr) {
+                        std::cout << "Gagal menambah: ID duplikat (" << c.id << ").\n";
+                    } else {
+                        std::cout << "Ditambahkan: " << node->data.id
+                                  << " status=" << node->data.status << "\n";
+                    }
+                }
+                break;
+            }
+            case 4:
+                handleUpdate(list);
+                break;
+            case 5:
+                handleDelete(list);
+                break;
+            case 6:
+                handleFind(list);
+                break;
+            case 7:
+                std::cout << "Jumlah record: " << list.count() << "\n";
+                break;
+            case 8:
+                list.clear();
+                std::cout << "List dikosongkan.\n";
+                break;
+            case 0:
+                std::cout << "Keluar. Membebaskan memori linked list...\n";
+                running = false;
+                break;
+            default:
+                std::cout << "Pilihan tidak valid.\n";
+                break;
+        }
+    }
+
+    return 0;
+}
+
+Candidate makeDemoCandidate() {
+    Candidate c;
+    c.id = "K15-DEMO";
+    c.nama_lokasi = "Desa Fiktif Demo";
+    c.kebutuhan_pupuk_kg = 500.0;
+    c.luas_lahan_ha = 2.0;
+    c.tahap_pertumbuhan = "vegetatif";
+    c.stok_pupuk_kg = 150.0;
+    c.jarak_km = 4.0;
+    c.urgensi_level = 3;
+    return c;
+}
+
+int runDemo() {
+    LinkedList list;
+    const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(report);
+
+    std::cout << "count=" << list.count()
+              << " head=" << (list.head() != nullptr ? list.head()->data.id : "(null)")
+              << "\n";
+
+    std::cout << "Cuplikan (3 baris pertama):\n";
+    k15::printCandidateTableHeader(std::cout);
+    int shown = 0;
+    for (k15::Node* cur = list.head(); cur != nullptr && shown < 3; cur = cur->next, ++shown) {
+        k15::printCandidateRow(std::cout, cur->data);
+    }
+
+    std::cout << "find K15-001=" << (list.findById("K15-001") ? "ada" : "tidak")
+              << " find K15-030=" << (list.findById("K15-030") ? "ada" : "tidak")
+              << " find K15-999=" << (list.findById("K15-999") ? "ada" : "tidak") << "\n";
+
+    Candidate demo = makeDemoCandidate();
+    k15::Node* inserted = list.insertBack(demo);
+    std::cout << "insert K15-DEMO=" << (inserted ? "ok" : "gagal")
+              << " count=" << list.count() << "\n";
+    std::cout << "insert duplikat K15-DEMO="
+              << (list.insertBack(demo) ? "ok" : "ditolak") << "\n";
+
+    Candidate updated = demo;
+    updated.luas_lahan_ha = 2.5;
+    std::string error;
+    const bool updatedOk = list.updateById("K15-DEMO", updated, &error);
+    std::cout << "update K15-DEMO=" << (updatedOk ? "ok" : "gagal") << " " << error << "\n";
+
+    Candidate removed;
+    std::cout << "deleteById K15-DEMO="
+              << (list.deleteById("K15-DEMO", &removed) ? "ok" : "gagal")
+              << " count=" << list.count() << "\n";
+    std::cout << "deleteFront=" << (list.deleteFront(&removed) ? removed.id : "gagal")
+              << " deleteBack=" << (list.deleteBack(&removed) ? removed.id : "gagal")
+              << " count=" << list.count() << "\n";
+
+    list.clear();
+    std::cout << "setelah clear: count=" << list.count()
+              << " empty=" << (list.isEmpty() ? "ya" : "tidak") << "\n";
+    return 0;
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--demo") {
+        return runDemo();
+    }
+    return runInteractive();
+}

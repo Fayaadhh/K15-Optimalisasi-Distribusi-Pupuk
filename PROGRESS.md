@@ -1,0 +1,144 @@
+# PROGRESS.md — K15 Optimalisasi Distribusi Pupuk
+
+**Kelompok:** K15
+**Tema:** Optimalisasi Distribusi Pupuk
+**Model AI:** Big Pickle melalui OpenCode (satu-satunya yang diizinkan)
+**Kebijakan biaya:** Full gratis; tanpa commit/push/publikasi tanpa persetujuan eksplisit.
+**Update terakhir:** Praktik 04 — Pointer, Linked List manual, dan CRUD.
+
+---
+
+## Ringkasan status
+
+| Tahap | Nama tahap | Status | Bukti ringkas |
+|---:|---|---|---|
+| 01 | Analisis kebutuhan dan spesifikasi | **Selesai** | `PROJECT_SPEC.md`, `AGENTS.md`, `PROGRESS.md` dibuat. Tidak ada coding fitur. |
+| 02 | IPO, pseudocode, flowchart, kompleksitas | **Selesai** | `docs/design.md` dibuat (IPO, pseudocode, Mermaid, struktur data, kompleksitas). Tidak ada coding/build/test. |
+| 03 | Generator 30 data sintetis C++17 | **Selesai** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv` (tepat 30 record, seed 42), `docs/data_dictionary.md`. Kompilasi & run PASS; 30 ID unik; reproducible via hash. |
+| 04 | Pointer, Linked List, dan CRUD | **Selesai** | `src/candidate.*`, `src/linked_list.*`, `src/csv_loader.*`, `src/main.cpp`, `tests/test_stage04.cpp`, fixture; build PASS, tes 81/81 PASS, ASan/UBSan bersih, CSV 30 loaded. |
+| 05 | Sorting, Searching, dan Call Stack | Parsial - FULL STOP | — |
+| 06 | Implementasi formula M1 | Belum mulai | — |
+| 07 | Implementasi formula M2 | Belum mulai | — |
+| 08 | Integrasi M1/M2, skor akhir, dan menu | Belum mulai | — |
+| 09 | Stack, riwayat, dan file handling | Belum mulai | — |
+| 10 | Pengujian fungsional dan algoritma | Belum mulai | — |
+| 11 | Validasi data, statistik, dan sensitivitas | Belum mulai | — |
+| 12 | Dokumentasi, demo, dan audit final | Belum mulai | — |
+
+---
+
+## Catatan sumber
+
+- **Dokumen pembagian kelompok:** tidak tersedia di workspace/repository. Identitas K15 dan tema diambil dari `01_analisis_spesifikasi.md`.
+- **Workbook data dictionary:** tidak tersedia di workspace/repository. Definisi indikator, satuan, bobot, arah, formula, dan catatan khusus disalin dari spesifikasi tertulis `01_analisis_spesifikasi.md`.
+- Pencarian: `find` pada `/workspaces` untuk `.xlsx`, `.xls`, `.csv`, dan nama yang mengandung "kelompok", "dictionary", "pembagian", "data buku" — **tidak ada hasil**.
+- Tidak ada nilai/definisi yang dikarang untuk menggantikan data dictionary. Asumsi turunan ditandai eksplisit di `PROJECT_SPEC.md` Bagian 11.
+
+---
+
+## Detail tahap
+
+### Tahap 01 — Analisis kebutuhan dan spesifikasi — SELESAI
+
+**File dibuat:**
+- `PROJECT_SPEC.md` — masalah, tujuan, aktor, ruang lingkup, fitur, non-fitur, FR/NFR, IPO, definisi indikator, bobot, arah, formula, status data, pemetaan enam materi RPS, risiko, batasan, acceptance criteria.
+- `AGENTS.md` — aturan kerja OpenCode, batas biaya/AI, aturan implementasi, bukti, dan git.
+- `PROGRESS.md` — 12 tahap dan bukti aktual.
+
+**Perintah yang dijalankan:**
+- Membaca `00_README.md` dan `01_analisis_spesifikasi.md`.
+- `find` untuk mencari dokumen sumber/data dictionary.
+- `git log --oneline -10`, `git status`, `git remote -v`.
+- `g++ --version` → `g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`.
+
+**Hasil:** Dokumentasi tahap 01 selesai. Tidak ada coding fitur pada tahap ini sesuai instruksi. Tidak ada build/test aplikasi yang diklaim.
+
+**Hal yang belum/tidak dilakukan (sesuai batasan):**
+- Tidak ada `git commit`, `git push`, atau publikasi.
+- Tidak ada penggunaan layanan/AI berbayar.
+- Tidak ada kode program utama pada tahap ini.
+
+**Masalah tersisa:** Dokumen pembagian kelompok dan workbook data dictionary tidak tersedia; digantikan spesifikasi tertulis dan dicatat di atas.
+
+### Tahap 02 — IPO, pseudocode, flowchart, kompleksitas — SELESAI
+
+**File dibuat:**
+- `docs/design.md` — IPO keseluruhan dan per modul M1/M2, struktur data `Candidate`/`Node`/`ActionStack`, desain pointer+Linked List, menu, validasi/error handling, aturan ranking, pseudocode, 6 flowchart Mermaid (alur utama, validasi, hitung skor, ranking, searching, simpan/muat), analisis kompleksitas, dan rencana bukti call stack.
+
+**Perintah yang dijalankan:**
+- Membaca `00_README.md`, `02_desain_ipo_flowchart.md`, `PROJECT_SPEC.md`, `PROGRESS.md`.
+- `mkdir -p /workspaces/K15-Optimalisasi-Distribusi-Pupuk/docs`.
+- Penulisan `docs/design.md` dan pembaruan `PROGRESS.md`.
+
+**Hasil:** Desain tahap 02 selesai. **Tidak ada source code aplikasi** ditulis (sesuai instruksi). Build/test: **NOT RUN** (tidak ada kode yang dieksekusi).
+
+**Sumber tidak tersedia (dicatat):**
+- Dokumen pembagian kelompok: tidak ditemukan di workspace.
+- Workbook data dictionary (`.xlsx/.xls/.csv` terkait): tidak ditemukan di workspace.
+- Definisi dipakai dari spesifikasi tertulis (`PROJECT_SPEC.md`/`01_analisis_spesifikasi.md`); asumsi turunan (defisit, normalisasi antar VALID) ditandai eksplisit.
+
+**Masalah tersisa:** Sumber dokumen asli tetap tidak tersedia; perlu konfirmasi dosen bila ada versi workbook resmi. Belum ada implementasi C++17 (mulai tahap 03+).
+
+### Tahap 03 — Generator 30 data sintetis C++17 — SELESAI
+
+**File dibuat:**
+- `tools/generate_data.cpp` — generator C++17 memakai `<random>`, `<vector>`, `<fstream>`, `<iomanip>`, `<string>`; seed default `42`; pola hubungan luas→kebutuhan, tahap→faktor kebutuhan, rasio→stok, defisit→urgensi, luas→jarak; validasi internal (jumlah, ID unik, rentang).
+- `data/dataset_synthetic.csv` — header lengkap + kolom `status`, `data_origin=SYNTHETIC`, `seed=42`; tepat 30 baris data.
+- `docs/data_dictionary.md` — definisi kolom, satuan, rentang desain & aktual, distribusi, hubungan yang dibangun, edge case, seed, asumsi, keterbatasan, catatan sumber tidak tersedia.
+- `logs/stage03_build.log`, `logs/stage03_run.log` — log ringkas build dan eksekusi.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic tools/generate_data.cpp -o generate_data` → exit 0, tanpa warning/error.
+- `./generate_data` → menulis `data/dataset_synthetic.csv`, ringkasan: `records=30 seed=42`.
+- Validasi: `wc -l` (30 data + 1 header), `cut/sort -u` (30 ID unik, `data_origin,seed = SYNTHETIC,42`, semua `VALID`), cek rentang nilai, dan dua kali eksekusi menghasilkan hash SHA-256 identik.
+
+**Hasil:** **PASS** (kompilasi bersih, 30 record tepat, reproducible). Ringkasan aktual: tahap awal=7/vegetatif=10/generatif=8/pascapanen=5; urgensi 0=11,1=7,2=8,3=3,4=1; kebutuhan 78.75–9403.53 kg; luas 0.58–27.74 ha; stok 0.00–8017.22 kg; jarak 0.00–39.57 km. Edge case: `K15-028` stok 0 + urgensi 4, `K15-029` surplus + urgensi 0, `K15-030` jarak 0.
+
+**Sumber tidak tersedia (dicatat):**
+- Workbook data dictionary resmi: tidak ditemukan di workspace/repository.
+- Dokumen pembagian kelompok: tidak ditemukan.
+- Definisi indikator/satuan/bobot/rubrik memakai spesifikasi tertulis `PROJECT_SPEC.md` dan `01_analisis_spesifikasi.md`; faktor kebutuhan per hektare dan rentang parameter ditandai sebagai asumsi simulasi fiktif di `docs/data_dictionary.md`.
+
+**Masalah tersisa:** Record `DATA_INCOMPLETE`/`INVALID` belum dijadikan file fixture; direncanakan terpisah pada tahap pengujian (tidak disamarkan sebagai 0). Implementasi aplikasi utama belum dimulai (tahap 04+).
+
+### Tahap 04 — Pointer, Linked List, dan CRUD — SELESAI
+
+**File dibuat:**
+- `src/candidate.h`, `src/candidate.cpp` — `struct Candidate`, sentinel data kosong (`NaN` / `URGENCY_MISSING`), `evaluateStatus()` (`DATA_INCOMPLETE` → `INVALID` → `VALID`), tabel tampilan record.
+- `src/linked_list.h`, `src/linked_list.cpp` — `struct Node { Candidate data; Node* next; }`; `LinkedList` manual dengan `head_`; insert front/back/after, traversal, find by ID, update (validasi ulang + cek duplikat), delete awal/tengah/akhir, count, clear/destructor; copy dihapus, move ownership didukung.
+- `src/csv_loader.h`, `src/csv_loader.cpp` — parser CSV manual 11 kolom; laporan nomor baris untuk kolom kurang/angka rusak/ID duplikat; record parsial tidak dimasukkan; token kosong/`tidak diketahui` menjadi `DATA_INCOMPLETE`, bukan 0.
+- `src/main.cpp` — menu CRUD console tahap 04 + mode `--demo` non-interaktif.
+- `tests/test_stage04.cpp` — 81 pemeriksaan: list kosong, satu node, banyak node, duplikat, ID tidak ditemukan, hapus awal/tengah/akhir/semua, CSV utama/gagal parse/status, move ownership.
+- `tests/fixtures/csv_parse_failure.csv`, `tests/fixtures/csv_status_cases.csv` — fixture baris rusak, kolom kurang, duplikat, dan status incomplete/invalid.
+- `docs/linked_list_crud.md` — pointer konseptual, diagram list, insert/delete, validasi, kompleksitas, bukti uji.
+- `logs/stage04_build_app.log`, `stage04_build_test.log`, `stage04_build_san.log`, `stage04_test.log`, `stage04_test_san.log`, `stage04_app.log`, `stage04_menu.log`.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/main.cpp -o build/k15_app` → exit 0, tanpa warning/error.
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp tests/test_stage04.cpp -o build/test_stage04` → exit 0, tanpa warning/error.
+- `./build/test_stage04` → `checks=81 failures=0`, `RESULT: PASS`.
+- `g++ ... -fsanitize=address,undefined ...` lalu `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test_stage04_san` → exit 0, `RESULT: PASS`, tanpa laporan error/leak.
+- `./build/k15_app --demo` → `loaded=30 skipped=0 duplicates=0`, count 30, insert/duplikat/update/delete/clear sesuai harapan.
+- `printf '1\n7\n0\n' | ./build/k15_app` → menu load 30, count 30, keluar tanpa crash.
+
+**Hasil:** **PASS** untuk build, tes fungsional (81/81), sanitizer, demo CRUD, dan smoke test menu. Load CSV utama: 30 record, 30 ID unik, semua `VALID`. Fixture gagal parse: `data_lines=6 loaded=3 skipped=3 duplicates=1`, error menyebut baris 4, 5, dan 6; record parsial tidak masuk. Status fixture: `VALID`, `INVALID`, `DATA_INCOMPLETE` sesuai aturan; stok kosong tetap `NaN`.
+
+**Sumber tidak tersedia (dicatat):**
+- Workbook data dictionary resmi: tidak ditemukan di workspace/repository.
+- Dokumen pembagian kelompok: tidak ditemukan.
+- Definisi field/status memakai spesifikasi tertulis `PROJECT_SPEC.md` dan `01_analisis_spesifikasi.md`; tidak ada nilai yang dikarang.
+
+**Masalah tersisa:** Sorting, searching fitur penuh, call stack demo, skor M1/M2, stack riwayat, dan file handling belum ada (tahap 05–09). `insertBack` masih O(n) karena belum menyimpan pointer tail. Parser CSV mengasumsikan tidak ada koma di dalam field teks.
+
+---
+
+## Aturan update
+
+Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail bukti aktual (perintah, hasil `PASS`/`FAIL`/`NOT RUN`, file yang diubah). Jangan menulis status selesai tanpa bukti eksekusi.
+
+## 2026-12-14 13:15 WIB — Tahap 05 parsial
+Tahap 01–04 selesai. Mesin sempat berhenti. Saat melanjutkan, Big Pickle mengembalikan Free usage limit reached. FULL STOP. Belum ada bukti uji 05. Periksa ulang file berikut sebelum melanjutkan tahap 05. Tahap 06–12 belum dimulai.
+src/searching.cpp
+src/searching.h
+src/sorting.cpp
+src/sorting.h
