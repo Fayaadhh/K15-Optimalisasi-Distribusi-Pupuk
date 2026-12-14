@@ -1,0 +1,55 @@
+=== Tes tahap 07 - Modul Skor M2 (Distribusi) ===
+PASS rasio: 50/100 -> 0.5
+PASS rasio: stok 0 -> 0
+PASS rasio: surplus -> 1.5
+PASS rasio: kebutuhan 0 -> false (pembagian nol)
+PASS rasio: kebutuhan negatif -> false
+PASS scoreRasio: rasio min -> 100
+PASS scoreRasio: rasio max -> 0
+PASS scoreRasio: rasio 0.4 -> 60
+PASS scoreRasio: bawah min clamp 100
+PASS scoreRasio: atas max clamp 0
+PASS scoreJarak: jarak min -> 100
+PASS scoreJarak: jarak max -> 0
+PASS scoreJarak: jarak tengah -> 50
+PASS scoreJarak: atas max clamp 0
+PASS max==min rasio -> 50
+PASS max==min jarak -> 50
+PASS urgensi: 0 -> 0
+PASS urgensi: 1 -> 25
+PASS urgensi: 2 -> 50
+PASS urgensi: 3 -> 75
+PASS urgensi: 4 -> 100
+PASS urgensi: -1 -> false
+PASS urgensi: 5 -> false
+PASS agregasi: semua 100 -> 100
+PASS agregasi: semua 0 -> 0
+PASS agregasi manual: 0.5*80+0.3*60+0.2*75=73
+PASS agregasi manual: 0.5*50+0.3*50+0.2*100=60
+PASS kosong: total/valid/excluded 0
+PASS max==min: rasio & jarak flat terdeteksi
+PASS max==min: skor indikator numerik 50
+PASS max==min: M2 memakai ordinal urgensi (40/60/50)
+PASS status: 5 total, 2 VALID, 3 excluded (termasuk pembagian nol)
+PASS status: INVALID & DATA_INCOMPLETE dipertahankan
+PASS status: kebutuhan 0 -> INVALID (pembagian nol)
+PASS status: record excluded tidak diberi skor M2
+PASS dataset: loaded 30
+PASS dataset: 30 VALID, 0 excluded
+PASS dataset: rasio min 0, max 1.400031
+PASS dataset: jarak min 0, max 39.57
+PASS dataset: K15-028 ditemukan
+PASS dataset: K15-028 rasio 0
+PASS dataset: K15-028 skor rasio 100
+PASS dataset: K15-028 skor jarak 24.31
+PASS dataset: K15-028 urgensi 4 -> 100
+PASS dataset: K15-028 M2 77.29
+PASS dataset: K15-026 M2 61.23 (rasio 65.27, jarak 61.97, urgensi 50)
+PASS dataset: K15-018 skor rasio 75.65, M2 66.25
+PASS dataset: K15-015 rasio maks -> skor rasio ~0, urgensi 0
+PASS dataset: K15-023 jarak maks -> skor jarak 0
+PASS dataset: seluruh record VALID
+PASS dataset: semua skor indikator & M2 dalam 0-100
+
+checks=51 failures=0
+RESULT: PASS

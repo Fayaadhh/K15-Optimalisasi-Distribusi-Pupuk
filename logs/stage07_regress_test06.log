@@ -1,0 +1,57 @@
+=== Tes tahap 06 - Modul Skor M1 (Kebutuhan) ===
+PASS benefit: minimum -> 0
+PASS benefit: maksimum -> 100
+PASS benefit: tengah -> 50
+PASS benefit: nilai 7 -> 70
+PASS benefit: di bawah min di-clamp 0
+PASS benefit: di atas max di-clamp 100
+PASS cost: minimum -> 100
+PASS cost: maksimum -> 0
+PASS cost: tengah -> 50
+PASS max==min benefit -> 50
+PASS max==min cost -> 50
+PASS kebutuhan: defisit maksimum -> 100
+PASS luas: minimum -> 0
+PASS kategori: awal=60
+PASS kategori: vegetatif=100
+PASS kategori: generatif=80
+PASS kategori: pascapanen=0
+PASS kategori: case-insensitive
+PASS kategori: tak dikenal -> false
+PASS kategori: kosong -> false
+PASS urgensi: 0 -> 0
+PASS urgensi: 1 -> 25
+PASS urgensi: 2 -> 50
+PASS urgensi: 3 -> 75
+PASS urgensi: 4 -> 100
+PASS urgensi: -1 -> false
+PASS urgensi: 5 -> false
+PASS agregasi: semua 100 -> 100
+PASS agregasi: semua 0 -> 0
+PASS agregasi manual: 0.5*80+0.3*60+0.2*100=78
+PASS agregasi manual: 0.5*50+0.3*50+0.2*60=52
+PASS kosong: total/valid/excluded 0
+PASS max==min: defisit & luas flat terdeteksi
+PASS max==min: skor indikator numerik 50
+PASS max==min: M1 memakai rubrik kategori (60/56/52)
+PASS status: 4 total, 2 VALID, 2 excluded
+PASS status: INVALID & DATA_INCOMPLETE dipertahankan
+PASS status: record excluded tidak diberi skor M1
+PASS status: skor indikator excluded tetap 0, bukan nilai default
+PASS dataset: loaded 30
+PASS dataset: 30 VALID, 0 excluded
+PASS dataset: defisit min 0, max 3850.98
+PASS dataset: luas min 0.58, max 27.74
+PASS dataset: K15-026 ditemukan
+PASS dataset: K15-026 defisit maks -> 100
+PASS dataset: K15-026 skor luas 81.15
+PASS dataset: K15-026 tahap generatif 80
+PASS dataset: K15-026 M1 90.34
+PASS dataset: K15-023 luas maks & vegetatif -> 100/100
+PASS dataset: K15-011 luas min -> 0
+PASS dataset: K15-004 defisit 0 & pascapanen -> 0/0
+PASS dataset: seluruh record VALID
+PASS dataset: semua skor indikator & M1 dalam 0-100
+
+checks=53 failures=0
+RESULT: PASS

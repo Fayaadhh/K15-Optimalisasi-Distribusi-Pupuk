@@ -4,7 +4,7 @@
 **Tema:** Optimalisasi Distribusi Pupuk
 **Model AI:** Big Pickle melalui OpenCode (satu-satunya yang diizinkan)
 **Kebijakan biaya:** Full gratis; tanpa commit/push/publikasi tanpa persetujuan eksplisit.
-**Update terakhir:** Praktik 06 — Implementasi formula M1 (skor Kebutuhan).
+**Update terakhir:** Praktik 07 — Implementasi formula M2 (skor Distribusi).
 
 ---
 
@@ -18,7 +18,7 @@
 | 04 | Pointer, Linked List, dan CRUD | **Selesai** | `src/candidate.*`, `src/linked_list.*`, `src/csv_loader.*`, `src/main.cpp`, `tests/test_stage04.cpp`, fixture; build PASS, tes 81/81 PASS, ASan/UBSan bersih, CSV 30 loaded. |
 | 05 | Sorting, Searching, dan Call Stack | **Selesai** | `src/sorting.*`, `src/searching.*`, `src/ranking.*`, `src/main.cpp`, `tests/test_stage05.cpp`, `docs/algorithm_notes.md`. Build PASS, 33/33 tes PASS, ASan/UBSan bersih, regresi 04 81/81 PASS, demo ranking 30 VALID. |
 | 06 | Implementasi formula M1 | **Selesai** | `src/m1.*`, `tests/test_stage06.cpp`, `docs/m1_method.md`; build PASS, 53/53 tes PASS, ASan/UBSan bersih, regresi 04/05 PASS, M1 K15-026=90.34. |
-| 07 | Implementasi formula M2 | Belum mulai | — |
+| 07 | Implementasi formula M2 | **Selesai** | `src/m2.*`, `tests/test_stage07.cpp`, `docs/m2_method.md`; build PASS, 51/51 tes PASS, ASan/UBSan bersih, regresi 04/05/06 PASS, M2 K15-028=77.29. |
 | 08 | Integrasi M1/M2, skor akhir, dan menu | Belum mulai | — |
 | 09 | Stack, riwayat, dan file handling | Belum mulai | — |
 | 10 | Pengujian fungsional dan algoritma | Belum mulai | — |
@@ -184,6 +184,32 @@
 
 **Masalah tersisa:** M2 dan skor akhir belum ada (tahap 07–08). `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
 
+### Tahap 07 — Implementasi formula M2 — SELESAI
+
+**File dibuat/diubah:**
+- `src/m2.h`, `src/m2.cpp` — modul M2: `rasioStok` (stok/kebutuhan + penjaga pembagian nol), `scoreRasio`/`scoreJarak` (COST via `normalizeCost`), `aggregateM2` (0.50/0.30/0.20), `computeM2`/`computeM2FromList` (normalisasi min–maks hanya antar VALID, max==min → 50, excluded tidak diberi skor), `printM2Summary`/`printM2Table` (2 desimal).
+- `tests/test_stage07.cpp` — 51 pemeriksaan: turunan rasio & pembagian nol, COST min/max/tengah/clamp, max==min rasio & jarak, ordinal urgensi, agregasi manual, list kosong, pengecualian INVALID/DATA_INCOMPLETE/pembagian nol, dan dataset 30 record (K15-028 M2=77.2934041, K15-026=61.2261982, K15-018=66.2537498).
+- `src/main.cpp` — menu 12 "Hitung skor M2 Distribusi" (`handleShowM2`) dan mode `--demo07`; menu/fungsi lain tidak diubah.
+- `docs/m2_method.md` — rumus, contoh hitung, asumsi, keterbatasan, fungsi konversi, bukti uji.
+- `logs/stage07_build_app.log`, `stage07_build_test.log`, `stage07_build_san.log`, `stage07_test.log`, `stage07_test_san.log`, `stage07_app.log`, `stage07_menu.log`, `stage07_regress_test04.log`, `stage07_regress_test05.log`, `stage07_regress_build06.log`, `stage07_regress_test06.log`.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp src/m2.cpp src/main.cpp -o build/k15_app` → exit 0, log build 0 byte (tanpa warning/error).
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc ... src/m2.cpp tests/test_stage07.cpp -o build/test_stage07` → exit 0, tanpa warning/error.
+- `./build/test_stage07` → `checks=51 failures=0`, `RESULT: PASS`.
+- `g++ ... -fsanitize=address,undefined ...` lalu `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test_stage07_san` → exit 0, `RESULT: PASS`, tanpa laporan error/leak.
+- `./build/k15_app --demo07` → loaded=30, total=30 valid=30 excluded=0, rasio min=0.00 max=1.40, jarak min=0.00 max=39.57, K15-028 M2=77.29, K15-026=61.23, K15-018=66.25, K15-015=22.01.
+- `printf '1\n12\n0\n' | ./build/k15_app` → menu M2 menampilkan 30 VALID, keluar tanpa crash.
+- Regresi `./build/test_stage04` → 81/81 PASS; `./build/test_stage05` → 33/33 PASS; `./build/test_stage06` → 53/53 PASS.
+
+**Hasil:** **PASS** untuk build app/test, 51/51 tes M2, ASan/UBSan bersih, demo M2, smoke menu, dan regresi tahap 04/05/06. Bobot M2 tetap 50/30/20 (total 100%); presisi internal penuh, tampilan 2 desimal; hanya VALID dihitung; kebutuhan ≤ 0 ditolak sebagai INVALID (bukan dibagi nol).
+
+**Batasan jujur tahap ini:**
+- Skor akhir `S=0.50M1+0.50M2` dan integrasi penuh ke ranking baru dilakukan tahap 08. Menu ranking tahap 05 masih memakai fallback defisit dan `m1=m2=0`.
+- M1 dan M2 dihitung terpisah; belum ada penggabungan otomatis dalam satu alur.
+
+**Masalah tersisa:** Skor akhir dan integrasi M1/M2 ke ranking/menu belum ada (tahap 08). `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
+
 ---
 
 ## Aturan update
@@ -191,4 +217,4 @@
 Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail bukti aktual (perintah, hasil `PASS`/`FAIL`/`NOT RUN`, file yang diubah). Jangan menulis status selesai tanpa bukti eksekusi.
 
 ## 2026-12-14 — Catatan Tahap 05 (diselesaikan)
-Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07–12 belum dimulai.
+Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08–12 belum dimulai.

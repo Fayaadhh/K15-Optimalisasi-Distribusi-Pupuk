@@ -14,6 +14,7 @@
 #include "csv_loader.h"
 #include "linked_list.h"
 #include "m1.h"
+#include "m2.h"
 #include "ranking.h"
 #include "searching.h"
 #include "sorting.h"
@@ -106,6 +107,7 @@ void printMenu() {
               << "9. Kosongkan list\n"
               << "10. Ranking VALID (Selection Sort + Call Stack)\n"
               << "11. Hitung skor M1 Kebutuhan (bobot 50/30/20)\n"
+              << "12. Hitung skor M2 Distribusi (bobot 50/30/20)\n"
               << "0. Keluar\n"
               << "Pilih menu: ";
 }
@@ -279,6 +281,14 @@ void handleShowM1(const LinkedList& list) {
     std::cout << "Catatan: skor M1 adalah simulasi UAS, bukan rekomendasi agronomi.\n";
 }
 
+void handleShowM2(const LinkedList& list) {
+    std::vector<Candidate> records;
+    const k15::M2Summary summary = k15::computeM2FromList(list, records);
+    k15::printM2Summary(std::cout, summary);
+    k15::printM2Table(std::cout, records);
+    std::cout << "Catatan: skor M2 adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+}
+
 int readMenuChoice() {
     std::string input;
     if (!readLine("", input)) return -1;
@@ -348,6 +358,9 @@ int runInteractive() {
                 break;
             case 11:
                 handleShowM1(list);
+                break;
+            case 12:
+                handleShowM2(list);
                 break;
             case 0:
                 std::cout << "Keluar. Membebaskan memori linked list...\n";
@@ -466,6 +479,21 @@ int runDemo06() {
     return 0;
 }
 
+int runDemo07() {
+    LinkedList list;
+    const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(report);
+
+    std::vector<Candidate> records;
+    const k15::M2Summary summary = k15::computeM2FromList(list, records);
+    k15::printM2Summary(std::cout, summary);
+    k15::printM2Table(std::cout, records);
+
+    std::cout << "Contoh manual K15-028: 0.5*100 + 0.3*24.3113 + 0.2*100 = 77.2934\n";
+    std::cout << "Catatan: skor M2 adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -477,6 +505,9 @@ int main(int argc, char** argv) {
     }
     if (argc > 1 && std::string(argv[1]) == "--demo06") {
         return runDemo06();
+    }
+    if (argc > 1 && std::string(argv[1]) == "--demo07") {
+        return runDemo07();
     }
     return runInteractive();
 }
