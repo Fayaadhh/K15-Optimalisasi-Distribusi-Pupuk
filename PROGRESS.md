@@ -4,7 +4,7 @@
 **Tema:** Optimalisasi Distribusi Pupuk
 **Model AI:** Big Pickle melalui OpenCode (satu-satunya yang diizinkan)
 **Kebijakan biaya:** Full gratis; tanpa commit/push/publikasi tanpa persetujuan eksplisit.
-**Update terakhir:** Praktik 08 — Integrasi M1/M2, skor akhir, ranking final, dan menu.
+**Update terakhir:** Praktik 09 — Stack LIFO, riwayat/undo, dan file handling transactional.
 
 ---
 
@@ -19,8 +19,8 @@
 | 05 | Sorting, Searching, dan Call Stack | **Selesai** | `src/sorting.*`, `src/searching.*`, `src/ranking.*`, `src/main.cpp`, `tests/test_stage05.cpp`, `docs/algorithm_notes.md`. Build PASS, 33/33 tes PASS, ASan/UBSan bersih, regresi 04 81/81 PASS, demo ranking 30 VALID. |
 | 06 | Implementasi formula M1 | **Selesai** | `src/m1.*`, `tests/test_stage06.cpp`, `docs/m1_method.md`; build PASS, 53/53 tes PASS, ASan/UBSan bersih, regresi 04/05 PASS, M1 K15-026=90.34. |
 | 07 | Implementasi formula M2 | **Selesai** | `src/m2.*`, `tests/test_stage07.cpp`, `docs/m2_method.md`; build PASS, 51/51 tes PASS, ASan/UBSan bersih, regresi 04/05/06 PASS, M2 K15-028=77.29. |
-| 08 | Integrasi M1/M2, skor akhir, dan menu | **Selesai** | `src/final_score.*`, `tests/test_stage08.cpp`, `src/main.cpp`; build PASS, 30/30 tes PASS, ASan/UBSan bersih, regresi 04–07 PASS, dataset 30 VALID, top final K15-026=75.79. Riwayat/simpan/muat masih placeholder tahap 09. |
-| 09 | Stack, riwayat, dan file handling | Belum mulai | — |
+| 08 | Integrasi M1/M2, skor akhir, dan menu | **Selesai** | `src/final_score.*`, `tests/test_stage08.cpp`, `src/main.cpp`; build PASS, 30/30 tes PASS, ASan/UBSan bersih, regresi 04–07 PASS, dataset 30 VALID, top final K15-026=75.79. (Riwayat/simpan/muat placeholder diganti pada tahap 09.) |
+| 09 | Stack, riwayat, dan file handling | **Selesai** | `src/action_stack.*`, `src/file_store.*`, `tests/test_stage09.cpp`, `docs/stack_filehandling.md`; build PASS, 42/42 tes PASS, ASan/UBSan bersih, regresi 04–08 PASS, round-trip 30 record, load transactional menolak file rusak. |
 | 10 | Pengujian fungsional dan algoritma | Belum mulai | — |
 | 11 | Validasi data, statistik, dan sensitivitas | Belum mulai | — |
 | 12 | Dokumentasi, demo, dan audit final | Belum mulai | — |
@@ -236,6 +236,36 @@
 
 **Masalah tersisa:** Stack riwayat/undo dan simpan/muat file (tahap 09); pengujian fungsional menyeluruh (tahap 10); validasi/statistik/sensitivitas (tahap 11).
 
+### Tahap 09 — Stack, riwayat, dan file handling — SELESAI
+
+**File dibuat/diubah:**
+- `src/action_stack.h`, `src/action_stack.cpp` — `Action`/`ActionType`, `ActionStack` manual berbasis array fixed-capacity (64) dengan `push` (overflow ditolak), `pop`, `peek`, `isEmpty`, `size`, `atFromTop`; `undoLastAction` untuk ADD/UPDATE/DELETE. LOAD/SAVE/CLEAR dicatat tetapi tidak dapat di-undo (dilaporkan jujur).
+- `src/file_store.h`, `src/file_store.cpp` — `saveCandidatesCsv` (header 11 kolom, escaping koma/kutip, presisi 17 digit, tulis ke `.tmp` lalu rename) dan `loadCandidatesCsvTransactional` (parser ber-kutip, header wajib, validasi angka/kolom/ID unik/status VALID ke `LinkedList` sementara, baru mengganti data aktif bila seluruh file valid).
+- `tests/test_stage09.cpp` — 42 pemeriksaan: stack kosong/penuh/overflow/LIFO/peek/atFromTop, undo ADD/UPDATE/DELETE/ID berubah/non-undo/LIFO berurutan, round-trip 30+ record termasuk nama berkoma & kutip, load mengganti data aktif, serta penolakan transactional untuk file tidak ada/kosong/hanya header/kolom kurang/duplikat/INVALID/angka rusak/header hilang dan error tulis.
+- `src/main.cpp` — menu 14 riwayat LIFO, 15 simpan CSV, 16 muat transactional, 17 undo; aksi CRUD/load/save dicatat ke stack; mode `--demo09`.
+- `docs/stack_filehandling.md` — perbedaan Stack data aplikasi vs Call Stack runtime, desain undo, escaping, alur transactional, batasan, dan bukti uji.
+- `logs/stage09_build_app.log`, `stage09_build_test.log`, `stage09_build_san.log`, `stage09_test.log`, `stage09_test_san.log`, `stage09_app.log`, `stage09_menu.log`, `stage09_regress_test04.log` … `stage09_regress_test08.log`.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp src/m2.cpp src/final_score.cpp src/action_stack.cpp src/file_store.cpp src/main.cpp -o build/k15_app` → exit 0, log 0 byte.
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/file_store.cpp src/action_stack.cpp tests/test_stage09.cpp -o build/test_stage09` → exit 0, log 0 byte.
+- `./build/test_stage09` → `checks=42 failures=0`, `RESULT: PASS`.
+- `g++ ... -fsanitize=address,undefined ...` lalu `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test_stage09_san` → exit 0, `RESULT: PASS`, tanpa laporan error/leak.
+- `./build/k15_app --demo09` → 30 record dimuat; riwayat 3 aksi LIFO top DELETE→UPDATE→ADD; 3 undo berurutan; `count 30 -> 30`; simpan/muat round-trip 30 → 30 `sama=ya`; load file tidak ada gagal dan count tetap 30.
+- Menu: `printf '1\n3\nK15-999\n...\n14\n17\n15\nbuild/stage09_menu.csv\n16\nbuild/stage09_menu.csv\n17\n14\n0\n' | ./build/k15_app` → tambah K15-999, riwayat top ADD, undo ADD (count 30), simpan 30, muat transactional 30, undo LOAD non-undo, keluar tanpa crash.
+- Regresi: `./build/test_stage04` 81/81 PASS; `test_stage05` 33/33 PASS; `test_stage06` 53/53 PASS; `test_stage07` 51/51 PASS; `test_stage08` 30/30 PASS.
+
+**Hasil:** **PASS** untuk build app/test, 42/42 tes tahap 09, ASan/UBSan bersih, demo stack/undo/round-trip, smoke menu, dan regresi tahap 04–08. Load transactional terbukti tidak mengubah data aktif saat file tidak ditemukan, kosong, hanya header, kolom kurang, duplikat, INVALID, angka rusak, atau header hilang. Round-trip mempertahankan seluruh field inti termasuk nama ber-koma/kutip.
+
+**Batasan jujur tahap ini:**
+- CSV berbasis baris: nama dengan newline di dalam kutip tidak didukung; input console juga tidak menghasilkan newline.
+- Undo DELETE menambahkan record di akhir list (urutan asli tidak dijamin); LOAD/SAVE/CLEAR tidak dapat di-undo.
+- Kapasitas riwayat 64 aksi; aksi setelah penuh ditolak dengan overflow.
+- Load transactional menolak record non-VALID sehingga file berisi `DATA_INCOMPLETE`/`INVALID` tidak dimuat.
+- Menu 1 (dataset bawaan) masih memakai `csv_loader` tahap 04; parser ber-kutip tahap 09 dipakai untuk menu 15/16.
+
+**Masalah tersisa:** Pengujian fungsional menyeluruh dan matriks skenario (tahap 10); validasi/statistik/sensitivitas (tahap 11); dokumentasi/demo/audit final (tahap 12). `insertBack` masih O(n). Parser `csv_loader` lama mengasumsikan tidak ada koma di dalam field teks.
+
 ---
 
 ## Aturan update
@@ -243,4 +273,4 @@
 Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail bukti aktual (perintah, hasil `PASS`/`FAIL`/`NOT RUN`, file yang diubah). Jangan menulis status selesai tanpa bukti eksekusi.
 
 ## 2026-12-14 — Catatan Tahap 05 (diselesaikan)
-Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08 selesai (30/30 PASS, `src/final_score.*`, menu final); tahap 09–12 belum dimulai.
+Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08 selesai (30/30 PASS, `src/final_score.*`, menu final); **tahap 09 selesai** (42/42 PASS, ASan/UBSan bersih, `src/action_stack.*`, `src/file_store.*`, `docs/stack_filehandling.md`); tahap 10–12 belum dimulai.

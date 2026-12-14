@@ -1,0 +1,29 @@
+Muat CSV: data/dataset_synthetic.csv
+  baris data=30 loaded=30 skipped=0 duplicates=0
+
+[Stack riwayat LIFO sebelum undo] size=3
+Riwayat aksi (Stack LIFO, kapasitas=64, isi=3):
+  1. [top] DELETE: Hapus K15-DEMO09 (undo-able)
+  2.       UPDATE: Ubah K15-DEMO09 (undo-able)
+  3.       ADD: Tambah K15-DEMO09 (undo-able)
+count setelah add/update/delete=30
+
+[Undo LIFO]
+OK: Undo DELETE: record K15-DEMO09 dipulihkan (ditambahkan di akhir list).
+Jumlah record sekarang: 31 ; riwayat tersisa: 2
+OK: Undo UPDATE: record K15-DEMO09 dipulihkan ke nilai lama.
+Jumlah record sekarang: 31 ; riwayat tersisa: 1
+OK: Undo ADD: record K15-DEMO09 dihapus kembali.
+Jumlah record sekarang: 30 ; riwayat tersisa: 0
+count setelah 3 undo=30
+
+[Simpan/muat round-trip]
+OK: build/stage09_roundtrip.csv records=30
+OK: build/stage09_roundtrip.csv records=30
+round-trip count 30 -> 30 sama=ya
+
+[Load transactional menolak file tidak ada]
+GAGAL: build/stage09_tidak_ada.csv
+  ! tidak dapat membuka file: build/stage09_tidak_ada.csv
+count tetap 30 -> 30
+Catatan: Stack ini data aplikasi (riwayat/undo), berbeda dari Call Stack runtime pada demo ranking.

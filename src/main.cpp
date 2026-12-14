@@ -1,7 +1,7 @@
-// K15 - Aplikasi console tahap 08: CRUD, Linear Search manual, Selection Sort
+// K15 - Aplikasi console tahap 09: CRUD, Linear Search manual, Selection Sort
 // manual, modul M1/M2, integrasi skor akhir S = 0.50*M1 + 0.50*M2, ranking
-// final VALID, dan Call Stack runtime. Stack riwayat dan file handling
-// dijadwalkan pada tahap 09. Dataset bersifat sintetis/fiktif untuk simulasi UAS.
+// final VALID, Call Stack runtime, Stack LIFO untuk riwayat/undo, serta
+// simpan/muat CSV transactional. Dataset bersifat sintetis/fiktif untuk UAS.
 
 #include <cmath>
 #include <iomanip>
@@ -10,8 +10,10 @@
 #include <string>
 #include <vector>
 
+#include "action_stack.h"
 #include "candidate.h"
 #include "csv_loader.h"
+#include "file_store.h"
 #include "final_score.h"
 #include "linked_list.h"
 #include "m1.h"
@@ -110,9 +112,10 @@ void printMenu() {
               << "11. Hitung skor M1 Kebutuhan (bobot 50/30/20)\n"
               << "12. Hitung skor M2 Distribusi (bobot 50/30/20)\n"
               << "13. Hitung/tampilkan skor komponen + skor akhir semua record\n"
-              << "14. Riwayat aksi (dijadwalkan tahap 09)\n"
-              << "15. Simpan data ke file (dijadwalkan tahap 09)\n"
-              << "16. Muat data dari file (dijadwalkan tahap 09)\n"
+              << "14. Tampilkan riwayat aksi (Stack LIFO)\n"
+              << "15. Simpan data ke file CSV\n"
+              << "16. Muat data dari file CSV (transactional)\n"
+              << "17. Undo aksi terakhir (Stack LIFO)\n"
               << "0. Keluar\n"
               << "Pilih menu: ";
 }
@@ -161,7 +164,7 @@ bool inputNewCandidate(Candidate& c) {
     return true;
 }
 
-void handleUpdate(LinkedList& list) {
+void handleUpdate(LinkedList& list, k15::ActionStack& history) {
     std::string targetId;
     if (!readLine("ID yang diubah: ", targetId)) return;
 
@@ -171,6 +174,7 @@ void handleUpdate(LinkedList& list) {
         return;
     }
 
+    const Candidate before = target->data;
     Candidate updated = target->data;
     std::string input;
 
@@ -218,13 +222,21 @@ void handleUpdate(LinkedList& list) {
     if (list.updateById(targetId, updated, &error)) {
         k15::Node* refreshed = list.findById(updated.id);
         const std::string status = refreshed != nullptr ? refreshed->data.status : updated.status;
+        k15::Action action;
+        action.type = k15::ActionType::Update;
+        action.label = "Ubah " + targetId + " -> " + updated.id;
+        action.id = updated.id;
+        action.before = before;
+        action.has_snapshot = true;
+        action.undoable = true;
+        history.push(action);
         std::cout << "Record diperbarui. Status: " << status << "\n";
     } else {
         std::cout << "Gagal memperbarui: " << error << "\n";
     }
 }
 
-void handleDelete(LinkedList& list) {
+void handleDelete(LinkedList& list, k15::ActionStack& history) {
     std::string id;
     if (!readLine("ID yang dihapus: ", id)) return;
 
@@ -237,6 +249,14 @@ void handleDelete(LinkedList& list) {
 
     Candidate removed;
     if (list.deleteById(id, &removed)) {
+        k15::Action action;
+        action.type = k15::ActionType::Delete;
+        action.label = "Hapus " + removed.id + " - " + removed.nama_lokasi;
+        action.id = removed.id;
+        action.before = removed;
+        action.has_snapshot = true;
+        action.undoable = true;
+        history.push(action);
         std::cout << "Dihapus: " << removed.id << " - " << removed.nama_lokasi << "\n";
     } else {
         std::cout << "Data tidak ditemukan: " << id << "\n";
@@ -290,19 +310,72 @@ void handleShowFinalScores(const LinkedList& list) {
     std::cout << "Catatan: S = 0.50*M1 + 0.50*M2; simulasi UAS, bukan rekomendasi agronomi.\n";
 }
 
-void handleHistoryPlaceholder() {
-    std::cout << "Riwayat aksi (Stack LIFO) belum diimplementasikan pada tahap ini;"
-                 " dijadwalkan tahap 09.\n";
+void printFileReport(const k15::FileIoResult& result) {
+    std::cout << (result.ok ? "OK" : "GAGAL") << ": " << result.path;
+    if (result.ok) std::cout << " records=" << result.records;
+    std::cout << "\n";
+    for (const std::string& error : result.errors) {
+        std::cout << "  ! " << error << "\n";
+    }
 }
 
-void handleSavePlaceholder() {
-    std::cout << "Simpan ke file belum diimplementasikan pada tahap ini;"
-                 " dijadwalkan tahap 09.\n";
+void handleHistory(const k15::ActionStack& history) {
+    std::cout << "Riwayat aksi (Stack LIFO, kapasitas=" << history.capacity()
+              << ", isi=" << history.size() << "):\n";
+    if (history.isEmpty()) {
+        std::cout << "  (kosong)\n";
+        return;
+    }
+    for (std::size_t i = 0; i < history.size(); ++i) {
+        const k15::Action* action = history.atFromTop(i);
+        if (action == nullptr) continue;
+        std::cout << "  " << (i + 1) << ". "
+                  << (i == 0 ? "[top] " : "      ")
+                  << k15::actionTypeName(action->type) << ": " << action->label
+                  << (action->undoable ? " (undo-able)" : " (tidak undo-able)") << "\n";
+    }
 }
 
-void handleLoadFilePlaceholder() {
-    std::cout << "Muat dari file pilihan belum diimplementasikan pada tahap ini;"
-                 " dijadwalkan tahap 09. Gunakan menu 1 untuk dataset bawaan.\n";
+void handleSaveFile(const LinkedList& list, k15::ActionStack& history) {
+    std::string path;
+    if (!readLine("Path file CSV [data/output_k15.csv]: ", path)) return;
+    if (path.empty()) path = "data/output_k15.csv";
+
+    const k15::FileIoResult result = k15::saveCandidatesCsv(path, list);
+    printFileReport(result);
+    if (result.ok) {
+        k15::Action action;
+        action.type = k15::ActionType::Save;
+        action.label = "Simpan " + std::to_string(result.records) + " record ke " + path;
+        action.undoable = false;
+        history.push(action);
+    }
+}
+
+void handleLoadFile(LinkedList& list, k15::ActionStack& history) {
+    std::string path;
+    if (!readLine("Path file CSV [data/output_k15.csv]: ", path)) return;
+    if (path.empty()) path = "data/output_k15.csv";
+
+    const k15::FileIoResult result = k15::loadCandidatesCsvTransactional(path, list);
+    printFileReport(result);
+    if (result.ok) {
+        k15::Action action;
+        action.type = k15::ActionType::Load;
+        action.label = "Muat " + std::to_string(result.records) + " record dari " + path;
+        action.undoable = false;
+        history.push(action);
+        std::cout << "Data aktif diganti. Jumlah record: " << list.count() << "\n";
+    } else {
+        std::cout << "Data aktif tidak diubah (load transactional ditolak).\n";
+    }
+}
+
+void handleUndo(LinkedList& list, k15::ActionStack& history) {
+    const k15::UndoResult result = k15::undoLastAction(list, history);
+    std::cout << (result.ok ? "OK: " : "INFO: ") << result.message << "\n";
+    std::cout << "Jumlah record sekarang: " << list.count()
+              << " ; riwayat tersisa: " << history.size() << "\n";
 }
 
 void handleShowM1(const LinkedList& list) {
@@ -336,6 +409,7 @@ int readMenuChoice() {
 
 int runInteractive() {
     LinkedList list;
+    k15::ActionStack history;
     bool running = true;
 
     while (running) {
@@ -348,6 +422,14 @@ int runInteractive() {
                 const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
                 printReport(report);
                 std::cout << "Jumlah record di list: " << list.count() << "\n";
+                if (report.loaded > 0) {
+                    k15::Action action;
+                    action.type = k15::ActionType::Load;
+                    action.label = "Muat dataset bawaan (" +
+                                   std::to_string(report.loaded) + " record)";
+                    action.undoable = false;
+                    history.push(action);
+                }
                 break;
             }
             case 2:
@@ -360,6 +442,13 @@ int runInteractive() {
                     if (node == nullptr) {
                         std::cout << "Gagal menambah: ID duplikat (" << c.id << ").\n";
                     } else {
+                        k15::Action action;
+                        action.type = k15::ActionType::Add;
+                        action.label = "Tambah " + node->data.id + " - " + node->data.nama_lokasi;
+                        action.id = node->data.id;
+                        action.has_snapshot = false;
+                        action.undoable = true;
+                        history.push(action);
                         std::cout << "Ditambahkan: " << node->data.id
                                   << " status=" << node->data.status << "\n";
                     }
@@ -367,10 +456,10 @@ int runInteractive() {
                 break;
             }
             case 4:
-                handleUpdate(list);
+                handleUpdate(list, history);
                 break;
             case 5:
-                handleDelete(list);
+                handleDelete(list, history);
                 break;
             case 6:
                 handleFind(list);
@@ -398,13 +487,16 @@ int runInteractive() {
                 handleShowFinalScores(list);
                 break;
             case 14:
-                handleHistoryPlaceholder();
+                handleHistory(history);
                 break;
             case 15:
-                handleSavePlaceholder();
+                handleSaveFile(list, history);
                 break;
             case 16:
-                handleLoadFilePlaceholder();
+                handleLoadFile(list, history);
+                break;
+            case 17:
+                handleUndo(list, history);
                 break;
             case 0:
                 std::cout << "Keluar. Membebaskan memori linked list...\n";
@@ -571,6 +663,120 @@ int runDemo08() {
     return 0;
 }
 
+bool sameValue(double a, double b) {
+    if (std::isnan(a) && std::isnan(b)) return true;
+    if (std::isnan(a) || std::isnan(b)) return false;
+    return std::fabs(a - b) <= 1e-12;
+}
+
+bool sameCandidate(const Candidate& a, const Candidate& b) {
+    return a.id == b.id &&
+           a.nama_lokasi == b.nama_lokasi &&
+           sameValue(a.kebutuhan_pupuk_kg, b.kebutuhan_pupuk_kg) &&
+           sameValue(a.luas_lahan_ha, b.luas_lahan_ha) &&
+           a.tahap_pertumbuhan == b.tahap_pertumbuhan &&
+           sameValue(a.stok_pupuk_kg, b.stok_pupuk_kg) &&
+           sameValue(a.jarak_km, b.jarak_km) &&
+           a.urgensi_level == b.urgensi_level &&
+           a.status == b.status;
+}
+
+int runDemo09() {
+    LinkedList list;
+    const CsvLoadReport loadReport = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(loadReport);
+
+    k15::ActionStack history;
+    Candidate demo = makeDemoCandidate();
+    demo.id = "K15-DEMO09";
+    demo.nama_lokasi = "Desa Fiktif, \"Demo\" 09";
+
+    if (list.insertBack(demo) != nullptr) {
+        k15::Action add;
+        add.type = k15::ActionType::Add;
+        add.label = "Tambah " + demo.id;
+        add.id = demo.id;
+        add.undoable = true;
+        history.push(add);
+    }
+
+    k15::Node* node = list.findById("K15-DEMO09");
+    Candidate before = node != nullptr ? node->data : demo;
+    Candidate updated = demo;
+    updated.luas_lahan_ha = 3.5;
+    std::string updateError;
+    if (list.updateById("K15-DEMO09", updated, &updateError)) {
+        k15::Action edit;
+        edit.type = k15::ActionType::Update;
+        edit.label = "Ubah " + demo.id;
+        edit.id = demo.id;
+        edit.before = before;
+        edit.has_snapshot = true;
+        edit.undoable = true;
+        history.push(edit);
+    }
+
+    Candidate removed;
+    if (list.deleteById("K15-DEMO09", &removed)) {
+        k15::Action del;
+        del.type = k15::ActionType::Delete;
+        del.label = "Hapus " + removed.id;
+        del.id = removed.id;
+        del.before = removed;
+        del.has_snapshot = true;
+        del.undoable = true;
+        history.push(del);
+    }
+
+    std::cout << "\n[Stack riwayat LIFO sebelum undo] size=" << history.size() << "\n";
+    handleHistory(history);
+    std::cout << "count setelah add/update/delete=" << list.count() << "\n";
+
+    std::cout << "\n[Undo LIFO]\n";
+    handleUndo(list, history); // undo delete
+    handleUndo(list, history); // undo update
+    handleUndo(list, history); // undo add
+    std::cout << "count setelah 3 undo=" << list.count() << "\n";
+
+    std::cout << "\n[Simpan/muat round-trip]\n";
+    const std::string roundTripPath = "build/stage09_roundtrip.csv";
+    const k15::FileIoResult saved = k15::saveCandidatesCsv(roundTripPath, list);
+    printFileReport(saved);
+
+    LinkedList reloaded;
+    const k15::FileIoResult loaded =
+        k15::loadCandidatesCsvTransactional(roundTripPath, reloaded);
+    printFileReport(loaded);
+
+    bool same = saved.ok && loaded.ok && list.count() == reloaded.count();
+    if (same) {
+        k15::Node* a = list.head();
+        k15::Node* b = reloaded.head();
+        while (a != nullptr && b != nullptr) {
+            if (!sameCandidate(a->data, b->data)) {
+                same = false;
+                break;
+            }
+            a = a->next;
+            b = b->next;
+        }
+        if (a != nullptr || b != nullptr) same = false;
+    }
+    std::cout << "round-trip count " << list.count() << " -> " << reloaded.count()
+              << " sama=" << (same ? "ya" : "tidak") << "\n";
+
+    std::cout << "\n[Load transactional menolak file tidak ada]\n";
+    const int beforeCount = list.count();
+    const k15::FileIoResult missing =
+        k15::loadCandidatesCsvTransactional("build/stage09_tidak_ada.csv", list);
+    printFileReport(missing);
+    std::cout << "count tetap " << beforeCount << " -> " << list.count() << "\n";
+
+    std::cout << "Catatan: Stack ini data aplikasi (riwayat/undo), berbeda dari"
+                 " Call Stack runtime pada demo ranking.\n";
+    return same && !missing.ok && beforeCount == list.count() ? 0 : 1;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -588,6 +794,9 @@ int main(int argc, char** argv) {
     }
     if (argc > 1 && std::string(argv[1]) == "--demo08") {
         return runDemo08();
+    }
+    if (argc > 1 && std::string(argv[1]) == "--demo09") {
+        return runDemo09();
     }
     return runInteractive();
 }

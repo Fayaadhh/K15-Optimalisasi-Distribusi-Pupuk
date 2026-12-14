@@ -1,0 +1,198 @@
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Muat CSV: data/dataset_synthetic.csv
+  baris data=30 loaded=30 skipped=0 duplicates=0
+Jumlah record di list: 30
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: ID (mis. K15-031): Nama lokasi: Kebutuhan pupuk (kg/periode): Luas lahan (ha): Tahap (awal/vegetatif/generatif/pascapanen): Stok pupuk (kg): Jarak distribusi (km): Urgensi level (0-4): Ditambahkan: K15-999 status=VALID
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Riwayat aksi (Stack LIFO, kapasitas=64, isi=2):
+  1. [top] ADD: Tambah K15-999 - Desa Fiktif Uji (undo-able)
+  2.       LOAD: Muat dataset bawaan (30 record) (tidak undo-able)
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: OK: Undo ADD: record K15-999 dihapus kembali.
+Jumlah record sekarang: 30 ; riwayat tersisa: 1
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Path file CSV [data/output_k15.csv]: OK: build/stage09_menu.csv records=30
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Path file CSV [data/output_k15.csv]: OK: build/stage09_menu.csv records=30
+Data aktif diganti. Jumlah record: 30
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: INFO: Aksi LOAD (Muat 30 record dari build/stage09_menu.csv) tidak dapat di-undo.
+Jumlah record sekarang: 30 ; riwayat tersisa: 2
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Riwayat aksi (Stack LIFO, kapasitas=64, isi=2):
+  1. [top] SAVE: Simpan 30 record ke build/stage09_menu.csv (tidak undo-able)
+  2.       LOAD: Muat dataset bawaan (30 record) (tidak undo-able)
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Tampilkan riwayat aksi (Stack LIFO)
+15. Simpan data ke file CSV
+16. Muat data dari file CSV (transactional)
+17. Undo aksi terakhir (Stack LIFO)
+0. Keluar
+Pilih menu: Keluar. Membebaskan memori linked list...
