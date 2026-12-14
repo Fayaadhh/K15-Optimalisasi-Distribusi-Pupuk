@@ -1,0 +1,34 @@
+=== Tes tahap 08 - Integrasi M1/M2, skor akhir, ranking ===
+PASS formula: 0.5*90+0.5*70=80
+PASS formula: minimum 0
+PASS formula: maksimum 100
+PASS formula: total bobot 0.50+0.50=1.00
+PASS manual: total 2 valid 2 excluded 0
+PASS manual: skor akhir tertinggi K15-B
+PASS manual: record hasil tersedia
+PASS manual: M1 K15-A = 20.00
+PASS manual: M1 K15-B = 92.00
+PASS manual: M2 K15-A = 50.00
+PASS manual: M2 K15-B = 50.00
+PASS manual: S K15-A = 35.00
+PASS manual: S K15-B = 71.00
+PASS exclusion: total 3 valid 1 excluded 2
+PASS exclusion: hanya VALID masuk ranking
+PASS exclusion: INVALID/DATA_INCOMPLETE tidak diranking
+PASS exclusion: alasan non-VALID tercatat
+PASS empty: list kosong aman
+PASS dataset: loaded 30
+PASS dataset: total 30 valid 30 excluded 0
+PASS dataset: 30 record diranking
+PASS dataset: skor akhir terurut menurun
+PASS dataset: S=0.5*M1+0.5*M2 konsisten semua VALID
+PASS dataset: skor akhir dalam 0-100
+PASS dataset: peringkat 1 K15-026
+PASS callstack: tabel ranking final tercetak
+PASS callstack: ringkasan final tercetak
+PASS callstack: semua enter tercatat
+PASS callstack: urutan masuk bertingkat
+PASS callstack: urutan keluar terbalik (LIFO)
+
+checks=30 failures=0
+RESULT: PASS

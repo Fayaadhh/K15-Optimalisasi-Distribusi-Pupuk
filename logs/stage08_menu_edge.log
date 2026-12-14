@@ -1,0 +1,154 @@
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: List dikosongkan.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: ID      Status             Sk.Keb  Sk.Luas  Sk.Tahap       M1  Sk.Rasio  Sk.Jarak   Sk.Urg       M2      Skor
+Ringkasan final: total=0 valid=0 excluded=0
+Catatan: S = 0.50*M1 + 0.50*M2; simulasi UAS, bukan rekomendasi agronomi.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: 
+[Call Stack runtime: showFinalRanking -> buildFinalRanking -> calculateFinalScores -> combineFinalScore]
+[enter] showFinalRanking
+  [enter] buildFinalRanking
+    [enter] calculateFinalScores
+    [exit ] calculateFinalScores
+  [exit ] buildFinalRanking
+
+Ranking final VALID (S = 0.50*M1 + 0.50*M2)
+(tidak ada record VALID untuk diranking)
+total=0 valid=0 excluded=0
+[exit ] showFinalRanking
+Catatan: skor akhir adalah simulasi UAS, bukan rekomendasi agronomi.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: Pilihan tidak valid.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: Pilihan tidak valid.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: Pilihan tidak valid.
+
+=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===
+1. Muat 30 record dari CSV
+2. Tampilkan semua record
+3. Tambah record
+4. Ubah record (berdasarkan ID)
+5. Hapus record (berdasarkan ID)
+6. Cari record berdasarkan ID (Linear Search)
+7. Cari record berdasarkan nama (Linear Search)
+8. Hitung jumlah record
+9. Kosongkan list
+10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)
+11. Hitung skor M1 Kebutuhan (bobot 50/30/20)
+12. Hitung skor M2 Distribusi (bobot 50/30/20)
+13. Hitung/tampilkan skor komponen + skor akhir semua record
+14. Riwayat aksi (dijadwalkan tahap 09)
+15. Simpan data ke file (dijadwalkan tahap 09)
+16. Muat data dari file (dijadwalkan tahap 09)
+0. Keluar
+Pilih menu: Keluar. Membebaskan memori linked list...

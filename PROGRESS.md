@@ -4,7 +4,7 @@
 **Tema:** Optimalisasi Distribusi Pupuk
 **Model AI:** Big Pickle melalui OpenCode (satu-satunya yang diizinkan)
 **Kebijakan biaya:** Full gratis; tanpa commit/push/publikasi tanpa persetujuan eksplisit.
-**Update terakhir:** Praktik 07 — Implementasi formula M2 (skor Distribusi).
+**Update terakhir:** Praktik 08 — Integrasi M1/M2, skor akhir, ranking final, dan menu.
 
 ---
 
@@ -19,7 +19,7 @@
 | 05 | Sorting, Searching, dan Call Stack | **Selesai** | `src/sorting.*`, `src/searching.*`, `src/ranking.*`, `src/main.cpp`, `tests/test_stage05.cpp`, `docs/algorithm_notes.md`. Build PASS, 33/33 tes PASS, ASan/UBSan bersih, regresi 04 81/81 PASS, demo ranking 30 VALID. |
 | 06 | Implementasi formula M1 | **Selesai** | `src/m1.*`, `tests/test_stage06.cpp`, `docs/m1_method.md`; build PASS, 53/53 tes PASS, ASan/UBSan bersih, regresi 04/05 PASS, M1 K15-026=90.34. |
 | 07 | Implementasi formula M2 | **Selesai** | `src/m2.*`, `tests/test_stage07.cpp`, `docs/m2_method.md`; build PASS, 51/51 tes PASS, ASan/UBSan bersih, regresi 04/05/06 PASS, M2 K15-028=77.29. |
-| 08 | Integrasi M1/M2, skor akhir, dan menu | Belum mulai | — |
+| 08 | Integrasi M1/M2, skor akhir, dan menu | **Selesai** | `src/final_score.*`, `tests/test_stage08.cpp`, `src/main.cpp`; build PASS, 30/30 tes PASS, ASan/UBSan bersih, regresi 04–07 PASS, dataset 30 VALID, top final K15-026=75.79. Riwayat/simpan/muat masih placeholder tahap 09. |
 | 09 | Stack, riwayat, dan file handling | Belum mulai | — |
 | 10 | Pengujian fungsional dan algoritma | Belum mulai | — |
 | 11 | Validasi data, statistik, dan sensitivitas | Belum mulai | — |
@@ -210,6 +210,32 @@
 
 **Masalah tersisa:** Skor akhir dan integrasi M1/M2 ke ranking/menu belum ada (tahap 08). `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
 
+### Tahap 08 — Integrasi M1/M2, skor akhir, dan menu — SELESAI
+
+**File dibuat/diubah:**
+- `src/final_score.h`, `src/final_score.cpp` — `combineFinalScore` (`S = 0.50*M1 + 0.50*M2`), `computeFinalScores`/`computeFinalScoresFromList`, `buildFinalRanking`, `showFinalRanking`, `printFinalScoreTable`, `printExcludedReasons`. M1 dan M2 dihitung pada himpunan VALID yang sama; hanya VALID diberi skor akhir dan masuk ranking (Selection Sort manual). Rantai call stack runtime: `showFinalRanking -> buildFinalRanking -> calculateFinalScores -> combineFinalScore` dengan jejak `[enter]`/`[exit]`.
+- `src/main.cpp` — menu 10 kini ranking final (M1+M2, Call Stack) dan menampilkan alasan non-VALID; menu 11/12 tetap M1/M2; menu 13 tabel skor komponen + skor akhir semua record; menu 14–16 riwayat/simpan/muat sebagai placeholder jelas untuk tahap 09; mode `--demo08`.
+- `tests/test_stage08.cpp` — 30 pemeriksaan: formula final, contoh integrasi manual (M1/M2/S), pengecualian INVALID/DATA_INCOMPLETE beserta alasan, list kosong, dataset 30 record (urut menurun, formula konsisten, rentang 0–100, peringkat 1 K15-026), dan urutan call stack LIFO.
+- `logs/stage08_build_app.log`, `stage08_build_test.log`, `stage08_build_san.log`, `stage08_test.log`, `stage08_test_san.log`, `stage08_app.log`, `stage08_menu.log`, `stage08_menu_edge.log`, `stage08_menu_eof.log`, `stage08_menu_crud.log`, `stage08_regress_test04.log` … `stage08_regress_test07.log`.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp src/m2.cpp src/final_score.cpp src/main.cpp -o build/k15_app` → exit 0, log 0 byte (tanpa warning/error).
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc ... src/final_score.cpp tests/test_stage08.cpp -o build/test_stage08` → exit 0.
+- `./build/test_stage08` → `checks=30 failures=0`, `RESULT: PASS`.
+- `g++ ... -fsanitize=address,undefined ...` lalu `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test_stage08_san` → exit 0, `RESULT: PASS`, tanpa laporan error/leak.
+- `./build/k15_app --demo08` → loaded=30, final total=30 valid=30 excluded=0, top-5: K15-026=75.79, K15-013=71.54, K15-028=61.18, K15-030=53.47, K15-027=51.76; cek `S=0.5*M1+0.5*M2` semua VALID `ok`; trace call stack bertingkat LIFO.
+- Menu: `printf '1\n13\n10\n0\n' | ./build/k15_app` → skor final total=30 valid=30. Edge: `printf '9\n13\n10\nabc\n99\n-5\n0\n'` → list kosong aman, input nonangka/di luar menu ditolak, tidak crash. EOF (`printf ''`) → keluar dengan pesan EOF. CRUD end-to-end: load 30 + tambah `K15-999` → final total=31 valid=31, record baru muncul di tabel dan ranking.
+- Regresi: `./build/test_stage04` 81/81 PASS; `test_stage05` 33/33 PASS; `test_stage06` 53/53 PASS; `test_stage07` 51/51 PASS.
+
+**Hasil:** **PASS** untuk build app/test, 30/30 tes tahap 08, ASan/UBSan bersih, demo integrasi, smoke menu (valid/edge/EOF/CRUD), dan regresi tahap 04–07. Dataset utama 30 record semuanya `VALID`; skor akhir konsisten dengan formula final dan hanya record VALID yang diranking.
+
+**Batasan jujur tahap ini:**
+- Menu riwayat, simpan, dan muat sudah tampil tetapi masih placeholder yang menyatakan dijadwalkan tahap 09 (Stack LIFO dan file handling belum diimplementasikan).
+- `std::vector` hanya dipakai sebagai buffer hasil ranking; linked list tetap struktur utama dan sorting manual (bukan `std::sort`).
+- `insertBack` masih O(n). Parser CSV mengasumsikan tidak ada koma di dalam field teks.
+
+**Masalah tersisa:** Stack riwayat/undo dan simpan/muat file (tahap 09); pengujian fungsional menyeluruh (tahap 10); validasi/statistik/sensitivitas (tahap 11).
+
 ---
 
 ## Aturan update
@@ -217,4 +243,4 @@
 Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail bukti aktual (perintah, hasil `PASS`/`FAIL`/`NOT RUN`, file yang diubah). Jangan menulis status selesai tanpa bukti eksekusi.
 
 ## 2026-12-14 — Catatan Tahap 05 (diselesaikan)
-Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08–12 belum dimulai.
+Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08 selesai (30/30 PASS, `src/final_score.*`, menu final); tahap 09–12 belum dimulai.

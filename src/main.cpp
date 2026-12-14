@@ -1,7 +1,7 @@
-// K15 - Aplikasi console tahap 06: CRUD, Linear Search manual, Selection Sort
-// manual, ranking VALID, Call Stack runtime, dan modul skor M1 (Kebutuhan).
-// Integrasi M2/skor akhir penuh, stack riwayat, dan file handling menyusul.
-// Dataset bersifat sintetis/fiktif untuk simulasi UAS.
+// K15 - Aplikasi console tahap 08: CRUD, Linear Search manual, Selection Sort
+// manual, modul M1/M2, integrasi skor akhir S = 0.50*M1 + 0.50*M2, ranking
+// final VALID, dan Call Stack runtime. Stack riwayat dan file handling
+// dijadwalkan pada tahap 09. Dataset bersifat sintetis/fiktif untuk simulasi UAS.
 
 #include <cmath>
 #include <iomanip>
@@ -12,6 +12,7 @@
 
 #include "candidate.h"
 #include "csv_loader.h"
+#include "final_score.h"
 #include "linked_list.h"
 #include "m1.h"
 #include "m2.h"
@@ -95,7 +96,7 @@ void printReport(const CsvLoadReport& report) {
 }
 
 void printMenu() {
-    std::cout << "\n=== K15 - Optimalisasi Distribusi Pupuk (CRUD + Sort/Search) ===\n"
+    std::cout << "\n=== K15 - Optimalisasi Distribusi Pupuk (M1+M2, skor akhir, ranking) ===\n"
               << "1. Muat 30 record dari CSV\n"
               << "2. Tampilkan semua record\n"
               << "3. Tambah record\n"
@@ -105,9 +106,13 @@ void printMenu() {
               << "7. Cari record berdasarkan nama (Linear Search)\n"
               << "8. Hitung jumlah record\n"
               << "9. Kosongkan list\n"
-              << "10. Ranking VALID (Selection Sort + Call Stack)\n"
+              << "10. Ranking final VALID (S = 0.50*M1 + 0.50*M2 + Call Stack)\n"
               << "11. Hitung skor M1 Kebutuhan (bobot 50/30/20)\n"
               << "12. Hitung skor M2 Distribusi (bobot 50/30/20)\n"
+              << "13. Hitung/tampilkan skor komponen + skor akhir semua record\n"
+              << "14. Riwayat aksi (dijadwalkan tahap 09)\n"
+              << "15. Simpan data ke file (dijadwalkan tahap 09)\n"
+              << "16. Muat data dari file (dijadwalkan tahap 09)\n"
               << "0. Keluar\n"
               << "Pilih menu: ";
 }
@@ -269,8 +274,35 @@ void handleFindByName(LinkedList& list) {
 }
 
 void handleShowRanking(const LinkedList& list) {
-    std::cout << "\n[Call Stack runtime]\n";
-    k15::showRanking(list, std::cout, &std::cout);
+    std::cout << "\n[Call Stack runtime: showFinalRanking -> buildFinalRanking"
+                 " -> calculateFinalScores -> combineFinalScore]\n";
+    k15::showFinalRanking(list, std::cout, &std::cout);
+    std::cout << "Catatan: skor akhir adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+}
+
+void handleShowFinalScores(const LinkedList& list) {
+    const k15::FinalScoreSummary summary = k15::computeFinalScoresFromList(list);
+    k15::printFinalScoreTable(std::cout, summary);
+    std::cout << "Ringkasan final: total=" << summary.total
+              << " valid=" << summary.valid
+              << " excluded=" << summary.excluded << '\n';
+    k15::printExcludedReasons(std::cout, summary);
+    std::cout << "Catatan: S = 0.50*M1 + 0.50*M2; simulasi UAS, bukan rekomendasi agronomi.\n";
+}
+
+void handleHistoryPlaceholder() {
+    std::cout << "Riwayat aksi (Stack LIFO) belum diimplementasikan pada tahap ini;"
+                 " dijadwalkan tahap 09.\n";
+}
+
+void handleSavePlaceholder() {
+    std::cout << "Simpan ke file belum diimplementasikan pada tahap ini;"
+                 " dijadwalkan tahap 09.\n";
+}
+
+void handleLoadFilePlaceholder() {
+    std::cout << "Muat dari file pilihan belum diimplementasikan pada tahap ini;"
+                 " dijadwalkan tahap 09. Gunakan menu 1 untuk dataset bawaan.\n";
 }
 
 void handleShowM1(const LinkedList& list) {
@@ -361,6 +393,18 @@ int runInteractive() {
                 break;
             case 12:
                 handleShowM2(list);
+                break;
+            case 13:
+                handleShowFinalScores(list);
+                break;
+            case 14:
+                handleHistoryPlaceholder();
+                break;
+            case 15:
+                handleSavePlaceholder();
+                break;
+            case 16:
+                handleLoadFilePlaceholder();
                 break;
             case 0:
                 std::cout << "Keluar. Membebaskan memori linked list...\n";
@@ -494,6 +538,39 @@ int runDemo07() {
     return 0;
 }
 
+int runDemo08() {
+    LinkedList list;
+    const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(report);
+
+    const k15::FinalScoreSummary summary = k15::computeFinalScoresFromList(list);
+    std::cout << "Final total=" << summary.total << " valid=" << summary.valid
+              << " excluded=" << summary.excluded << "\n";
+
+    std::cout << "Top 5 ranking final (ID:M1:M2:Skor):\n";
+    for (std::size_t i = 0; i < summary.ranked.size() && i < 5; ++i) {
+        const Candidate& c = summary.ranked[i];
+        std::cout << "  " << (i + 1) << ". " << c.id << ":"
+                  << std::fixed << std::setprecision(2)
+                  << c.m1 << ":" << c.m2 << ":" << c.skor_akhir << "\n";
+    }
+
+    bool consistent = true;
+    for (const Candidate& c : summary.ranked) {
+        if (std::fabs(c.skor_akhir - k15::combineFinalScore(c.m1, c.m2)) > 1e-9) {
+            consistent = false;
+            break;
+        }
+    }
+    std::cout << "cek S=0.5*M1+0.5*M2 untuk semua VALID: "
+              << (consistent ? "ok" : "salah") << "\n";
+
+    std::cout << "\n[Call Stack runtime]\n";
+    k15::showFinalRanking(list, std::cout, &std::cout);
+    std::cout << "Catatan: skor akhir adalah simulasi UAS, bukan rekomendasi agronomi.\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -508,6 +585,9 @@ int main(int argc, char** argv) {
     }
     if (argc > 1 && std::string(argv[1]) == "--demo07") {
         return runDemo07();
+    }
+    if (argc > 1 && std::string(argv[1]) == "--demo08") {
+        return runDemo08();
     }
     return runInteractive();
 }
