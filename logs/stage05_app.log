@@ -1,0 +1,171 @@
+Muat CSV: data/dataset_synthetic.csv
+  baris data=30 loaded=30 skipped=0 duplicates=0
+linearSearchById K15-001=ditemukan K15-999=tidak
+linearSearchByName 'lembah'=3 record
+ranking total=30 valid=30 excluded=0
+top5 ranking (ID:defisit):
+  1. K15-026:3850.98
+  2. K15-013:3271.49
+  3. K15-023:1386.31
+  4. K15-028:1217.69
+  5. K15-012:955.74
+
+[Call Stack runtime]
+[enter] showRanking
+  [enter] buildRanking
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+    [enter] calculateScores
+      [enter] computeDeficit
+      [exit ] computeDeficit
+    [exit ] calculateScores
+  [exit ] buildRanking
+
+Ranking VALID (Selection Sort manual)
+Rank ID      Nama Lokasi                  Defisit       M1       M2      Skor
+1    K15-026 Desa Fiktif Dataran 26       3850.98     0.00     0.00      0.00
+2    K15-013 Desa Fiktif Sawah 13         3271.49     0.00     0.00      0.00
+3    K15-023 Desa Fiktif Sawah 23         1386.31     0.00     0.00      0.00
+4    K15-028 Desa Fiktif Umbul 28         1217.69     0.00     0.00      0.00
+5    K15-012 Desa Fiktif Bukit 12          955.74     0.00     0.00      0.00
+6    K15-030 Desa Fiktif Embung 30         906.39     0.00     0.00      0.00
+7    K15-027 Desa Fiktif Pesisir 27        823.29     0.00     0.00      0.00
+8    K15-024 Desa Fiktif Ladang 24         722.76     0.00     0.00      0.00
+9    K15-020 Desa Fiktif Embung 20         634.21     0.00     0.00      0.00
+10   K15-010 Desa Fiktif Embung 10         499.89     0.00     0.00      0.00
+11   K15-018 Desa Fiktif Umbul 18          345.93     0.00     0.00      0.00
+12   K15-017 Desa Fiktif Pesisir 17        261.67     0.00     0.00      0.00
+13   K15-014 Desa Fiktif Ladang 14         206.37     0.00     0.00      0.00
+14   K15-003 Desa Fiktif Sawah 03          198.56     0.00     0.00      0.00
+15   K15-001 Desa Fiktif Lembah 01         197.94     0.00     0.00      0.00
+16   K15-005 Desa Fiktif Rawa 05           161.11     0.00     0.00      0.00
+17   K15-019 Desa Fiktif Teras 19          136.54     0.00     0.00      0.00
+18   K15-025 Desa Fiktif Rawa 25           136.20     0.00     0.00      0.00
+19   K15-009 Desa Fiktif Teras 09           70.21     0.00     0.00      0.00
+20   K15-021 Desa Fiktif Lembah 21          67.82     0.00     0.00      0.00
+21   K15-011 Desa Fiktif Lembah 11          58.86     0.00     0.00      0.00
+22   K15-002 Desa Fiktif Bukit 02           41.44     0.00     0.00      0.00
+23   K15-016 Desa Fiktif Dataran 16         28.22     0.00     0.00      0.00
+24   K15-006 Desa Fiktif Dataran 06         27.99     0.00     0.00      0.00
+25   K15-004 Desa Fiktif Ladang 04           0.00     0.00     0.00      0.00
+26   K15-007 Desa Fiktif Pesisir 07          0.00     0.00     0.00      0.00
+27   K15-008 Desa Fiktif Umbul 08            0.00     0.00     0.00      0.00
+28   K15-015 Desa Fiktif Rawa 15             0.00     0.00     0.00      0.00
+29   K15-022 Desa Fiktif Bukit 22            0.00     0.00     0.00      0.00
+30   K15-029 Desa Fiktif Teras 29            0.00     0.00     0.00      0.00
+total=30 valid=30 excluded=0
+[exit ] showRanking

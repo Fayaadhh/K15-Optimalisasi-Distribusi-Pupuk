@@ -1,0 +1,37 @@
+=== Tes tahap 05 - Selection Sort, Linear Search, Call Stack ===
+PASS swap: ID record tertukar penuh
+PASS swap: seluruh field ikut tertukar
+PASS swap: field record tujuan benar
+PASS sort: array kosong aman
+PASS sort: satu elemen tidak berubah
+PASS sort: urutan terbalik menjadi menurun
+PASS sort: record utuh berpindah bersama skor
+PASS tie-break: m1 menurun menang
+PASS tie-break: skor/m1/defisit sama, ID menaik
+PASS tie-break: defisit lebih besar didahulukan
+PASS sort defisit: 15,10,5
+PASS search ID: ditemukan
+PASS search ID: tidak ditemukan
+PASS search nama: substring case-insensitive 2 hasil
+PASS search nama: huruf besar tetap cocok
+PASS search nama: tidak cocok kosong
+PASS search nama: needle kosong kosong
+PASS ranking: list kosong
+PASS ranking: total 4
+PASS ranking: valid 2
+PASS ranking: excluded 2
+PASS ranking: hanya VALID, ID seri menaik
+PASS dataset: loaded 30
+PASS dataset: seluruh 30 VALID diranking
+PASS dataset: semua record ranking VALID
+PASS dataset: defisit tidak naik (terurut menurun)
+PASS dataset: prioritas defisit tertinggi K15-026
+PASS dataset: defisit tertinggi 3850.98
+PASS callstack: tabel ranking tercetak
+PASS callstack: ringkasan tercetak
+PASS callstack: semua enter tercatat
+PASS callstack: urutan masuk bertingkat
+PASS callstack: urutan keluar terbalik (LIFO)
+
+checks=33 failures=0
+RESULT: PASS

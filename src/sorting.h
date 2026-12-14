@@ -6,13 +6,22 @@
 
 namespace k15 {
 
-// Selection Sort manual: urutkan array pointer Candidate* menurun berdasarkan
-// kriteria prioritas ranking (sesuai tahap 05):
+// Perbandingan prioritas ranking (tahap 05):
 // 1) skor_akhir menurun
-// 2) jika sama, m1 menurun
-// 3) jika masih sama, id menaik (lexicographic)
-// Tukar seluruh record (di sini tukar pointer).
-void selectionSortByRanking(Candidate** arr, int n);
+// 2) m1 menurun
+// 3) defisit_kg menurun (kriteria prioritas domain; spesifikasi proyek)
+// 4) id menaik (lexicographic)
+bool isBetterForRanking(const Candidate& a, const Candidate& b);
+
+// Pertukaran seluruh isi record melalui pointer (materi Pointer).
+void swapRecord(Candidate* a, Candidate* b);
+
+// Selection Sort manual: urutkan array record menurun berdasarkan prioritas
+// ranking. Menukar seluruh record (bukan hanya kunci).
+void selectionSortByRanking(Candidate* arr, int n);
+
+// Selection Sort manual alternatif berdasarkan defisit menurun, lalu id menaik.
+void selectionSortByDeficit(Candidate* arr, int n);
 
 } // namespace k15
 

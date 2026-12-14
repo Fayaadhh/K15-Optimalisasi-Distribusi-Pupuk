@@ -1,16 +1,21 @@
-// K15 - Aplikasi console tahap 04: Pointer, Linked List manual, dan CRUD.
-// Scoring, sorting, searching lanjutan, stack, dan file handling menyusul
-// pada tahap berikutnya. Dataset bersifat sintetis/fiktif untuk simulasi UAS.
+// K15 - Aplikasi console tahap 05: CRUD, Linear Search manual, Selection Sort
+// manual, ranking VALID, dan demonstrasi Call Stack runtime. Scoring M1/M2
+// final, stack riwayat, dan file handling menyusul pada tahap berikutnya.
+// Dataset bersifat sintetis/fiktif untuk simulasi UAS.
 
 #include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <string>
+#include <vector>
 
 #include "candidate.h"
 #include "csv_loader.h"
 #include "linked_list.h"
+#include "ranking.h"
+#include "searching.h"
+#include "sorting.h"
 
 namespace {
 
@@ -88,15 +93,17 @@ void printReport(const CsvLoadReport& report) {
 }
 
 void printMenu() {
-    std::cout << "\n=== K15 - Optimalisasi Distribusi Pupuk (CRUD Linked List) ===\n"
+    std::cout << "\n=== K15 - Optimalisasi Distribusi Pupuk (CRUD + Sort/Search) ===\n"
               << "1. Muat 30 record dari CSV\n"
               << "2. Tampilkan semua record\n"
               << "3. Tambah record\n"
               << "4. Ubah record (berdasarkan ID)\n"
               << "5. Hapus record (berdasarkan ID)\n"
-              << "6. Cari record (berdasarkan ID)\n"
-              << "7. Hitung jumlah record\n"
-              << "8. Kosongkan list\n"
+              << "6. Cari record berdasarkan ID (Linear Search)\n"
+              << "7. Cari record berdasarkan nama (Linear Search)\n"
+              << "8. Hitung jumlah record\n"
+              << "9. Kosongkan list\n"
+              << "10. Ranking VALID (Selection Sort + Call Stack)\n"
               << "0. Keluar\n"
               << "Pilih menu: ";
 }
@@ -227,17 +234,39 @@ void handleDelete(LinkedList& list) {
     }
 }
 
-void handleFind(const LinkedList& list) {
+void handleFind(LinkedList& list) {
     std::string id;
     if (!readLine("ID yang dicari: ", id)) return;
 
-    k15::Node* node = list.findById(id);
+    k15::Node* node = k15::linearSearchById(list, id);
     if (node == nullptr) {
         std::cout << "Data tidak ditemukan: " << id << "\n";
         return;
     }
     k15::printCandidateTableHeader(std::cout);
     k15::printCandidateRow(std::cout, node->data);
+}
+
+void handleFindByName(LinkedList& list) {
+    std::string needle;
+    if (!readLine("Nama lokasi (substring): ", needle)) return;
+
+    std::vector<k15::Node*> found;
+    k15::linearSearchByNameContains(list, needle, found);
+    if (found.empty()) {
+        std::cout << "Tidak ada nama yang cocok: " << needle << "\n";
+        return;
+    }
+    std::cout << "Ditemukan " << found.size() << " record:\n";
+    k15::printCandidateTableHeader(std::cout);
+    for (k15::Node* node : found) {
+        k15::printCandidateRow(std::cout, node->data);
+    }
+}
+
+void handleShowRanking(const LinkedList& list) {
+    std::cout << "\n[Call Stack runtime]\n";
+    k15::showRanking(list, std::cout, &std::cout);
 }
 
 int readMenuChoice() {
@@ -295,11 +324,17 @@ int runInteractive() {
                 handleFind(list);
                 break;
             case 7:
-                std::cout << "Jumlah record: " << list.count() << "\n";
+                handleFindByName(list);
                 break;
             case 8:
+                std::cout << "Jumlah record: " << list.count() << "\n";
+                break;
+            case 9:
                 list.clear();
                 std::cout << "List dikosongkan.\n";
+                break;
+            case 10:
+                handleShowRanking(list);
                 break;
             case 0:
                 std::cout << "Keluar. Membebaskan memori linked list...\n";
@@ -374,11 +409,43 @@ int runDemo() {
     return 0;
 }
 
+int runDemo05() {
+    LinkedList list;
+    const CsvLoadReport report = k15::loadCandidatesCsv(DEFAULT_DATASET, list, true);
+    printReport(report);
+
+    k15::Node* found = k15::linearSearchById(list, "K15-001");
+    k15::Node* missing = k15::linearSearchById(list, "K15-999");
+    std::cout << "linearSearchById K15-001=" << (found != nullptr ? "ditemukan" : "tidak")
+              << " K15-999=" << (missing != nullptr ? "ditemukan" : "tidak") << "\n";
+
+    std::vector<k15::Node*> byName;
+    k15::linearSearchByNameContains(list, "lembah", byName);
+    std::cout << "linearSearchByName 'lembah'=" << byName.size() << " record\n";
+
+    const k15::RankingResult ranking = k15::buildRanking(list);
+    std::cout << "ranking total=" << ranking.total << " valid=" << ranking.valid
+              << " excluded=" << ranking.excluded << "\n";
+    std::cout << "top5 ranking (ID:defisit):\n";
+    for (std::size_t i = 0; i < ranking.ranked.size() && i < 5; ++i) {
+        std::cout << "  " << (i + 1) << ". " << ranking.ranked[i].id << ":"
+                  << std::fixed << std::setprecision(2) << ranking.ranked[i].defisit_kg
+                  << "\n";
+    }
+
+    std::cout << "\n[Call Stack runtime]\n";
+    k15::showRanking(list, std::cout, &std::cout);
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "--demo") {
         return runDemo();
+    }
+    if (argc > 1 && std::string(argv[1]) == "--demo05") {
+        return runDemo05();
     }
     return runInteractive();
 }

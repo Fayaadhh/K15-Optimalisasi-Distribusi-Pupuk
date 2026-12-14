@@ -1,25 +1,29 @@
 // K15 - Implementasi Selection Sort manual.
 #include "sorting.h"
 
-#include <algorithm>
-#include <string>
-
 namespace k15 {
 
-bool isBetterForRanking(const Candidate* a, const Candidate* b) {
-    // 1) skor_akhir menurun
-    if (a->skor_akhir != b->skor_akhir) {
-        return a->skor_akhir > b->skor_akhir;
+bool isBetterForRanking(const Candidate& a, const Candidate& b) {
+    if (a.skor_akhir != b.skor_akhir) {
+        return a.skor_akhir > b.skor_akhir;
     }
-    // 2) jika sama, m1 menurun
-    if (a->m1 != b->m1) {
-        return a->m1 > b->m1;
+    if (a.m1 != b.m1) {
+        return a.m1 > b.m1;
     }
-    // 3) id menaik
-    return a->id < b->id;
+    if (a.defisit_kg != b.defisit_kg) {
+        return a.defisit_kg > b.defisit_kg;
+    }
+    return a.id < b.id;
 }
 
-void selectionSortByRanking(Candidate** arr, int n) {
+void swapRecord(Candidate* a, Candidate* b) {
+    if (a == nullptr || b == nullptr || a == b) return;
+    const Candidate tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+void selectionSortByRanking(Candidate* arr, int n) {
     for (int i = 0; i < n - 1; ++i) {
         int best = i;
         for (int j = i + 1; j < n; ++j) {
@@ -28,9 +32,22 @@ void selectionSortByRanking(Candidate** arr, int n) {
             }
         }
         if (best != i) {
-            Candidate* tmp = arr[i];
-            arr[i] = arr[best];
-            arr[best] = tmp;
+            swapRecord(&arr[i], &arr[best]);
+        }
+    }
+}
+
+void selectionSortByDeficit(Candidate* arr, int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        int best = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (arr[j].defisit_kg > arr[best].defisit_kg ||
+                (arr[j].defisit_kg == arr[best].defisit_kg && arr[j].id < arr[best].id)) {
+                best = j;
+            }
+        }
+        if (best != i) {
+            swapRecord(&arr[i], &arr[best]);
         }
     }
 }
