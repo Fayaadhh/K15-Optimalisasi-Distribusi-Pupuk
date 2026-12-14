@@ -1,0 +1,76 @@
+tests/test_stage10.cpp: In function ‘k15::Candidate {anonymous}::make(const std::string&, const std::string&, double, double, const std::string&, double, double, int)’:
+tests/test_stage10.cpp:46:7: error: ‘struct k15::Candidate’ has no member named ‘data_origin’
+   46 |     c.data_origin = "SYNTHETIC";
+      |       ^~~~~~~~~~~
+tests/test_stage10.cpp:47:7: error: ‘struct k15::Candidate’ has no member named ‘seed’
+   47 |     c.seed = "42";
+      |       ^~~~
+tests/test_stage10.cpp: In function ‘int main()’:
+tests/test_stage10.cpp:68:85: error: invalid initialization of non-const reference of type ‘k15::LinkedList&’ from an rvalue of type ‘k15::CsvLoadReport*’
+   68 |         k15::LinkedList list = k15::loadCandidatesCsv("data/dataset_synthetic.csv", &r);
+      |                                                                                     ^~
+In file included from tests/test_stage10.cpp:12:
+src/csv_loader.h:26:70: note: in passing argument 2 of ‘k15::CsvLoadReport k15::loadCandidatesCsv(const std::string&, LinkedList&, bool)’
+   26 | CsvLoadReport loadCandidatesCsv(const std::string& path, LinkedList& list,
+      |                                                          ~~~~~~~~~~~~^~~~
+tests/test_stage10.cpp:90:31: error: expression cannot be used as a function
+   90 |             if (!(c.defisit_kg() >= 0.0)) ranges = false;
+      |                   ~~~~~~~~~~~~^~
+tests/test_stage10.cpp:98:39: error: expression cannot be used as a function
+   98 |             if (std::fabs(c.defisit_kg() - expectedDef) > 1e-6) rel = false;
+      |                           ~~~~~~~~~~~~^~
+tests/test_stage10.cpp:123:55: error: ‘k15::UpdateResult’ has not been declared
+  123 |         check(list.updateById("K15-001", bad) == k15::UpdateResult::InvalidCandidate,
+      |                                                       ^~~~~~~~~~~~
+tests/test_stage10.cpp:126:54: error: ‘k15::UpdateResult’ has not been declared
+  126 |         check(list.updateById("K15-001", ok) == k15::UpdateResult::Updated, "valid update");
+      |                                                      ^~~~~~~~~~~~
+tests/test_stage10.cpp:136:51: error: too few arguments to function ‘k15::M1Summary k15::computeM1FromList(const LinkedList&, std::vector<Candidate>&)’
+  136 |         k15::M1Summary m1 = k15::computeM1FromList(list);
+      |                             ~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from tests/test_stage10.cpp:16:
+src/m1.h:57:11: note: declared here
+   57 | M1Summary computeM1FromList(const LinkedList& list, std::vector<Candidate>& out);
+      |           ^~~~~~~~~~~~~~~~~
+tests/test_stage10.cpp:138:28: error: ‘struct k15::M1Summary’ has no member named ‘valid_records’
+  138 |         check(std::fabs(m1.valid_records[0].m1 - 72.5) < 1e-6, "M1 Alpha 72.5");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:139:28: error: ‘struct k15::M1Summary’ has no member named ‘valid_records’
+  139 |         check(std::fabs(m1.valid_records[1].m1 - 50.0) < 1e-6, "M1 Beta 50.0");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:140:28: error: ‘struct k15::M1Summary’ has no member named ‘valid_records’
+  140 |         check(std::fabs(m1.valid_records[2].m1 - 27.5) < 1e-6, "M1 Gamma 27.5");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:142:51: error: too few arguments to function ‘k15::M2Summary k15::computeM2FromList(const LinkedList&, std::vector<Candidate>&)’
+  142 |         k15::M2Summary m2 = k15::computeM2FromList(list);
+      |                             ~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from tests/test_stage10.cpp:17:
+src/m2.h:48:11: note: declared here
+   48 | M2Summary computeM2FromList(const LinkedList& list, std::vector<Candidate>& out);
+      |           ^~~~~~~~~~~~~~~~~
+tests/test_stage10.cpp:144:28: error: ‘struct k15::M2Summary’ has no member named ‘valid_records’
+  144 |         check(std::fabs(m2.valid_records[0].m2 - 77.5) < 1e-6, "M2 Alpha 77.5");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:145:28: error: ‘struct k15::M2Summary’ has no member named ‘valid_records’
+  145 |         check(std::fabs(m2.valid_records[1].m2 - 35.0) < 1e-6, "M2 Beta 35.0");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:146:28: error: ‘struct k15::M2Summary’ has no member named ‘valid_records’
+  146 |         check(std::fabs(m2.valid_records[2].m2 - 37.5) < 1e-6, "M2 Gamma 37.5");
+      |                            ^~~~~~~~~~~~~
+tests/test_stage10.cpp:169:58: error: ‘struct k15::Candidate’ has no member named ‘status_reason’
+  169 |         for (auto& e : mr.excluded_records) reasons += e.status_reason + "|";
+      |                                                          ^~~~~~~~~~~~~
+tests/test_stage10.cpp:183:52: error: ‘struct k15::Candidate’ has no member named ‘defisit_kg_cache’; did you mean ‘defisit_kg’?
+  183 |         a.skor_akhir = 50; a.m1 = 50; a.m2 = 50; a.defisit_kg_cache = 10;
+      |                                                    ^~~~~~~~~~~~~~~~
+      |                                                    defisit_kg
+tests/test_stage10.cpp:184:52: error: ‘struct k15::Candidate’ has no member named ‘defisit_kg_cache’; did you mean ‘defisit_kg’?
+  184 |         b.skor_akhir = 50; b.m1 = 50; b.m2 = 50; b.defisit_kg_cache = 10;
+      |                                                    ^~~~~~~~~~~~~~~~
+      |                                                    defisit_kg
+tests/test_stage10.cpp:231:85: error: invalid initialization of non-const reference of type ‘k15::LinkedList&’ from an rvalue of type ‘k15::CsvLoadReport*’
+  231 |         k15::LinkedList list = k15::loadCandidatesCsv("data/dataset_synthetic.csv", &lr);
+      |                                                                                     ^~~
+src/csv_loader.h:26:70: note: in passing argument 2 of ‘k15::CsvLoadReport k15::loadCandidatesCsv(const std::string&, LinkedList&, bool)’
+   26 | CsvLoadReport loadCandidatesCsv(const std::string& path, LinkedList& list,
+      |                                                          ~~~~~~~~~~~~^~~~

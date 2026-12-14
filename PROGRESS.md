@@ -21,7 +21,7 @@
 | 07 | Implementasi formula M2 | **Selesai** | `src/m2.*`, `tests/test_stage07.cpp`, `docs/m2_method.md`; build PASS, 51/51 tes PASS, ASan/UBSan bersih, regresi 04/05/06 PASS, M2 K15-028=77.29. |
 | 08 | Integrasi M1/M2, skor akhir, dan menu | **Selesai** | `src/final_score.*`, `tests/test_stage08.cpp`, `src/main.cpp`; build PASS, 30/30 tes PASS, ASan/UBSan bersih, regresi 04–07 PASS, dataset 30 VALID, top final K15-026=75.79. (Riwayat/simpan/muat placeholder diganti pada tahap 09.) |
 | 09 | Stack, riwayat, dan file handling | **Selesai** | `src/action_stack.*`, `src/file_store.*`, `tests/test_stage09.cpp`, `docs/stack_filehandling.md`; build PASS, 42/42 tes PASS, ASan/UBSan bersih, regresi 04–08 PASS, round-trip 30 record, load transactional menolak file rusak. |
-| 10 | Pengujian fungsional dan algoritma | Belum mulai | — |
+| 10 | Pengujian fungsional dan algoritma | Parsial - FULL STOP | Big Pickle: Free usage limit reached. Build test 10 gagal, lihat logs/stage10_build_test.log |
 | 11 | Validasi data, statistik, dan sensitivitas | Belum mulai | — |
 | 12 | Dokumentasi, demo, dan audit final | Belum mulai | — |
 
@@ -274,3 +274,6 @@ Setiap tahap berikutnya wajib memperbarui tabel ringkasan dan menambahkan detail
 
 ## 2026-12-14 — Catatan Tahap 05 (diselesaikan)
 Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai batas gratis. File `src/searching.*` dan `src/sorting.*` saat itu belum diuji. **Status kini: Tahap 05 SELESAI** — file tersebut diperiksa, dilengkapi (`src/ranking.*`), diintegrasikan ke `src/main.cpp`, diuji 33/33 PASS, ASan/UBSan bersih, dan regresi tahap 04 81/81 PASS. Bukti ada di `docs/algorithm_notes.md` dan `logs/stage05_*.log`. Tahap 06 selesai (53/53 PASS, `docs/m1_method.md`); tahap 07 selesai (51/51 PASS, `docs/m2_method.md`); tahap 08 selesai (30/30 PASS, `src/final_score.*`, menu final); **tahap 09 selesai** (42/42 PASS, ASan/UBSan bersih, `src/action_stack.*`, `src/file_store.*`, `docs/stack_filehandling.md`); tahap 10–12 belum dimulai.
+
+## 2026-12-14 17:49 WIB - Tahap 10 parsial - FULL STOP
+Big Pickle: Free usage limit reached. Tidak ada retry. Regresi 04-09 PASS (81+33+53+51+30+42). Draf tests/test_stage10.cpp gagal kompilasi (anggota Candidate dan pemanggilan loadCandidatesCsv tidak sesuai header). EXIT:0 dari tee bukan bukti build sukses. Tes 10 NOT RUN. Lanjutkan tahap 10 saat gratis tersedia. Tahap 11-12 belum dimulai. PUBLISH_BLOCKED.

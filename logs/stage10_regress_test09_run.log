@@ -1,0 +1,44 @@
+PASS stack: awal kosong
+PASS stack: pop/peek kosong gagal
+PASS stack: push A
+PASS stack: push B
+PASS stack: push C
+PASS stack: size=3 setelah 3 push
+PASS stack: peek puncak=C (LIFO)
+PASS stack: atFromTop(0)=C
+PASS stack: atFromTop(1)=B
+PASS stack: atFromTop(2)=A
+PASS stack: atFromTop di luar batas=null
+PASS stack: pop pertama=C
+PASS stack: pop kedua=B
+PASS stack: pop ketiga=A
+PASS stack: kosong setelah semua pop
+PASS stack: push sampai kapasitas penuh
+PASS stack: push melebihi kapasitas ditolak (overflow)
+PASS stack: size tetap saat overflow
+PASS stack: puncak tidak berubah saat overflow
+PASS stack: clear mengosongkan
+PASS undo: riwayat kosong ditolak
+PASS undo ADD: record baru dihapus kembali
+PASS undo UPDATE: nilai lama dipulihkan
+PASS undo UPDATE: perubahan ID dipulihkan
+PASS undo DELETE: record dipulihkan utuh
+PASS undo SAVE: aksi non-undo dilaporkan jujur
+PASS undo berurutan: LIFO (L2 lalu L1)
+PASS file: save 3 record OK
+PASS file: header 11 kolom konsisten
+PASS file: load round-trip OK
+PASS file: seluruh field sama setelah round-trip (termasuk escaping koma/kutip)
+PASS file: load sukses mengganti data aktif
+PASS load gagal: file tidak ditemukan, data aktif utuh
+PASS load gagal: file kosong, data aktif utuh
+PASS load gagal: hanya header, tanpa record
+PASS load gagal: field kurang, data aktif utuh
+PASS load gagal: ID duplikat, data aktif utuh
+PASS load gagal: record INVALID, data aktif utuh
+PASS load gagal: angka rusak, data aktif utuh
+PASS load gagal: header tidak ada, data aktif utuh
+PASS load sukses setelah beberapa kegagalan: data aktif diganti
+PASS save gagal: direktori tujuan tidak ada, error dilaporkan
+checks=42 failures=0
+RESULT: PASS
