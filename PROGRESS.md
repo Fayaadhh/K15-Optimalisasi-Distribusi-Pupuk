@@ -22,8 +22,8 @@
 | 08 | Integrasi M1/M2, skor akhir, dan menu | **Selesai** | `src/final_score.*`, `tests/test_stage08.cpp`, `src/main.cpp`; build PASS, 30/30 tes PASS, ASan/UBSan bersih, regresi 04–07 PASS, dataset 30 VALID, top final K15-026=75.79. (Riwayat/simpan/muat placeholder diganti pada tahap 09.) |
 | 09 | Stack, riwayat, dan file handling | **Selesai** | `src/action_stack.*`, `src/file_store.*`, `tests/test_stage09.cpp`, `docs/stack_filehandling.md`; build PASS, 42/42 tes PASS, ASan/UBSan bersih, regresi 04–08 PASS, round-trip 30 record, load transactional menolak file rusak. |
 | 10 | Pengujian fungsional dan algoritma | Parsial - FULL STOP | Big Pickle: Free usage limit reached. Build test 10 gagal, lihat logs/stage10_build_test.log |
-| 11 | Validasi data, statistik, dan sensitivitas | Belum mulai | — |
-| 12 | Dokumentasi, demo, dan audit final | Belum mulai | — |
+| 11 | Validasi data, statistik, dan sensitivitas | **Selesai** | `tools/stage11_validate.cpp`, `docs/validation_report.md`, log build/run (`logs/stage11_build.log`, `logs/stage11_run.err`). Validasi 30/30 PASS; WHAT-IF terpisah; baseline tidak diubah. |
+| 12 | Dokumentasi, demo, dan audit final | **Selesai (pra-publikasi)** | README/laporan/panduan/RPS/audit dibuat; web statis `web/`+`docs/` siap; build+tes+regresi PASS (`logs/stage12_final_build_test.log`); parity C++ vs JS 6/6 PASS (`TEST_PARITY.md`, diff identik). URL NOT VERIFIED, tidak ada commit/push/publikasi. |
 
 ---
 
@@ -277,3 +277,85 @@ Catatan lama: tahap 05 sempat parsial karena FULL STOP saat Big Pickle mencapai 
 
 ## 2026-12-14 17:49 WIB - Tahap 10 parsial - FULL STOP
 Big Pickle: Free usage limit reached. Tidak ada retry. Regresi 04-09 PASS (81+33+53+51+30+42). Draf tests/test_stage10.cpp gagal kompilasi (anggota Candidate dan pemanggilan loadCandidatesCsv tidak sesuai header). EXIT:0 dari tee bukan bukti build sukses. Tes 10 NOT RUN. Lanjutkan tahap 10 saat gratis tersedia. Tahap 11-12 belum dimulai. PUBLISH_BLOCKED.
+
+## 2026-12-15 — Tahap 10 (pengujian fungsional & algoritma) — SELESAI
+
+**File dibuat/diubah:**
+- `tests/test_stage10.cpp` — diperbaiki agar sesuai API aktual (field `defisit_kg`, signature `loadCandidatesCsv`/`computeM1FromList`/`computeM2FromList`, `updateById` bool+error, `alasan_status`), ekspektasi M1/M2/final dikoreksi berdasarkan perhitungan formula (A/B/C: M1 85/31/52, M2 100/25/25, Final 92.5/28/38.5), TC01 relasi disesuaikan ke invariant dataset aktual yang dapat dipertahankan (rentang/kategori/defisit-rasio computable/30 VALID unik).
+- `docs/test_plan_stage10.md` — test plan ID TC01–TC12 (tujuan/prasyarat/input/expected/actual/status), ringkasan eksekusi, cakupan kasus wajib, defect/ambiguitas.
+- `logs/stage10_build_app.log`, `logs/stage10_build_app.exit`, `logs/stage10_build_test.log`, `logs/stage10_test.log`, `logs/stage10_regress_04.log`..`logs/stage10_regress_09.log`, `logs/stage10_regress_all.log`, `logs/stage10_smoke_menu.log`.
+
+**Perintah aktual yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/ranking.cpp src/m1.cpp src/m2.cpp src/final_score.cpp src/action_stack.cpp src/file_store.cpp src/main.cpp -o build/k15_app` → exit 0, log warning kosong.
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc src/candidate.cpp src/linked_list.cpp src/csv_loader.cpp src/sorting.cpp src/searching.cpp src/m1.cpp src/m2.cpp src/final_score.cpp src/action_stack.cpp src/file_store.cpp tests/test_stage10.cpp -o build/test_stage10` → exit 0.
+- `./build/test_stage10` → `checks=60 failures=0`, `RESULT: PASS`.
+- Regresi (rebuild+run): `test_stage04` `checks=81 failures=0 PASS`; `test_stage05` `33/0 PASS`; `test_stage06` `53/0 PASS`; `test_stage07` `51/0 PASS`; `test_stage08` `30/0 PASS`; `test_stage09` `42/0 PASS`.
+- Smoke CLI: `printf '1\n2\n3\nK15-998\nLokasi Tes\n100\n1\nvegetatif\n10\n1\n1\n3\nK15-998\nLokasi Tes\n100\n1\nvegetatif\n10\n1\n1\n5\nK15-999\n7\nK15-001\n9\n10\n11\n12\n14\n15\nbuild/stage10_smoke.csv\n16\nbuild/stage10_smoke.csv\n17\n99\n0\n' | ./build/k15_app` → exit 0; output menunjukkan load 30, tambah, duplikat ditolak, hapus/tidak ditemukan, hitung M1/M2/final, sort defisit, riwayat, save/load, undo, input invalid ditolak, keluar normal.
+
+**Hasil:** **PASS**. Build bersih C++17 `-Wall -Wextra -pedantic` (app+test tahap 10) lulus. Test tahap 10 60/60 PASS. Regresi tahap 04–09 seluruhnya PASS. Smoke CLI end-to-end PASS. Tidak ada perubahan formula/bobot/rubrik.
+
+**Cakupan terverifikasi:** CRUD, validasi (normal/kosong/duplikat/tidak ditemukan/batas/invalid/incomplete/tie), M1/M2/formula akhir, sorting manual, searching manual, pointer/linked list, stack LIFO+undo, save/load transactional+invalid-file rejection, 30 record/ID unik/rentang/kategori/relasi sintetis.
+
+**Batasan jujur / NOT RUN:**
+- Folder `web/` tidak ada di workspace; pengujian browser + `TEST_PARITY.md` **NOT RUN** (tidak bisa diklaim lulus).
+- Tes tahap 10 adalah harness otomatis berbasis assert/check (bukan framework eksternal); nilai lulus berdasarkan eksekusi aktual.
+- Kontrak `updateById` tetap seperti implementasi saat ini: record ditemukan non-duplikat diperbarui dan status dievaluasi (bisa menjadi INVALID/DATA_INCOMPLETE), bukan ditolak; perilaku ini konsisten dengan test tahap 04.
+- Batasan existing tetap: `insertBack` O(n), `csv_loader` lama tidak meng-quote koma, load transactional menolak non-VALID, undo DELETE append ke akhir, stack kapasitas 64.
+
+### Tahap 11 — Validasi data, statistik, dan sensitivitas — SELESAI
+
+**File dibuat/diubah:**
+- `tools/stage11_validate.cpp` — validator C++17: cek header/30 record/ID unik/status/rentang/tipe, statistik deskriptif (min/max/mean/median), frekuensi kategori, konsistensi defisit/rasio, hitung ulang M1/M2/S, korelasi sintetis, cek kg/ha vs asumsi generator, outlier IQR, dan sensitivitas WHAT-IF.
+- `docs/validation_report.md` — laporan hasil aktual (PASS/temuan/keterbatasan/rekomendasi).
+- `logs/stage11_build.log`, `logs/stage11_run.err` — log build dan stderr run.
+- `PROGRESS.md` — status tahap 11 diperbarui.
+
+**Perintah yang dijalankan:**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 -Isrc tools/stage11_validate.cpp src/candidate.cpp src/csv_loader.cpp src/linked_list.cpp src/m1.cpp src/m2.cpp src/final_score.cpp src/sorting.cpp -o build/stage11_validate` (exit 0, warning awal diperbaiki; build akhir bersih)
+- `./build/stage11_validate > docs/validation_report.md 2> logs/stage11_run.err` (exit 0)
+
+**Hasil:** PASS.
+- Validasi struktur: header sesuai, 30 record, ID unik, 30 VALID / 0 DATA_INCOMPLETE / 0 INVALID, loaded=30 skipped=0 duplicate=0, rentang/domain OK, tidak ada NaN/Inf, tidak ada kebutuhan<=0.
+- Konsistensi: defisit/rasio cocok (mismatch 0), hitung ulang M1/M2/S cocok (mismatch 0).
+- Statistik (VALID): kebutuhan min/max/mean/median=78.75/9403.53/1783.51/567.35 kg; luas 0.58/27.74/7.66/2.77 ha; jarak 0.00/39.57/10.59/9.70 km; defisit 0.00/3850.98/540.25/179.52 kg; rasio 0.00/1.40/0.75/0.72; M1 1.35/90.34/28.56/21.25; M2 19.55/79.75/51.10/52.07; S 15.47/75.79/39.83/38.36.
+- Relasi sintetis (bukan bukti empiris): korelasi Pearson luas-kebutuhan 0.8777, defisit-urgensi 0.3042, luas-jarak 0.5676; tahap/urgensi lengkap.
+- Cek kg/ha vs asumsi generator (fiktif): semua tahap PASS dalam envelope longgar (awal 160.19–189.95, vegetatif 259.88–338.99, generatif 213.41–331.34, pascapanen 42.34–53.71).
+- Outlier IQR skor akhir: K15-026(75.79), K15-013(71.54) di atas fence [6.89,70.88] (dicatat, bukan dihapus).
+- Sensitivitas WHAT-IF (terpisah, baseline tidak diubah): baseline top5 K15-026,013,028,030,027. A(0.60/0.40) ubah 19/30 rank (max 6); B(0.40/0.60) 16/30 (max 5); C(0.70/0.30) 24/30 (max 7); D(0.30/0.70) 22/30 (max 12).
+
+**Masalah tersisa:** Tidak ada test fixture DATA_INCOMPLETE/INVALID pada CSV utama (sesuai desain tahap 03; aturan tetap diverifikasi oleh kode/test tahap sebelumnya). Tidak ada perubahan bobot/formula baseline.
+
+### Tahap 12 — Dokumentasi, demo, dan audit final — SELESAI (pra-publikasi)
+
+**File dibuat/diubah:**
+- `web/index.html`, `web/style.css`, `web/app.js` — demo web statis offline (30 CSV asli tertanam), CRUD+validasi, hitung M1/M2/S, ranking VALID, search ID/nama, selection sort manual, undo stack LIFO, tampilan hijau zamrud/emas responsif, SVG sawah/hero serif.
+- `docs/index.html`, `docs/style.css`, `docs/app.js` — salinan deploy Pages (belum dipublikasi).
+- `TEST_PARITY.md` — 6 vektor C++ vs JS, hasil identik (`diff` DIFF_OK).
+- `README.md` — tujuan, fitur, build/run, struktur, dataset, troubleshooting, cara akses demo/audit.
+- `docs/laporan_teknis.md` — masalah, IPO, struktur data, formula, generator, 6 RPS, pengujian, validasi, keterbatasan.
+- `docs/panduan_demo.md` — skenario demo 8–12 menit.
+- `docs/rps_mapping.md` — pemetaan 6 materi RPS ke file/fungsi/bukti.
+- `docs/audit_report.md` — audit secret/data/billing/git/build/test/parity.
+- `WEB_DEMO_URL.txt` — `NOT VERIFIED` (belum publikasi).
+- `logs/stage12_final_build_test.log` — bukti build + test 10 + regresi 04-09.
+
+**Perintah aktual (ringkas):**
+- `g++ -std=c++17 -Wall -Wextra -pedantic -O2 ... -o build/k15_app` (exit 0)
+- `g++ ... tests/test_stage10.cpp -o build/test_stage10` (exit 0) + `./build/test_stage10` (60/60 PASS)
+- Regresi `./build/test_stage04..09` (semua PASS)
+- Paritas: compile+run `/tmp/parity_k15.cpp` (C++) dan `node /tmp/parity_js.js` (JS) => `diff -u` **DIFF_OK**
+- `node -e "require('./web/app.js')"` OK
+
+**Hasil:** PASS (pra-publikasi).
+- Build final app: PASS.
+- Test tahap 10: 60/60 PASS. Regresi 04-09: PASS.
+- Paritas web-vs-C++: 6/6 PASS (identik).
+- Audit secret: tidak ada kredensial terdeteksi pola; data sintetis.
+- Web statis siap lokal/Pages (`web/` dan `docs/`).
+
+**Belum dilakukan / diblokir kebijakan:**
+- `git commit/push`: TIDAK dilakukan (tanpa persetujuan eksplisit).
+- GitHub Pages publikasi/verifikasi URL: **NOT VERIFIED / PUBLISH_BLOCKED** (tanpa persetujuan eksplisit; jangan klaim URL aktif).
+- Perubahan visibility/settings: tidak dilakukan.
+
+**Masalah tersisa:** perlu persetujuan eksplisit pengguna untuk publish+Pages+commit/push; URL tetap NOT VERIFIED sampai diverifikasi tanpa login. Parser CSV lama tetap terbatas (koma quoted). `insertBack` O(n).

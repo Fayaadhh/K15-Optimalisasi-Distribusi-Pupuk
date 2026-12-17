@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K15 — Optimalisasi Distribusi Pupuk</title>
+  <meta name="description" content="Demo web statis simulasi UAS K15: prioritas distribusi pupuk berbasis M1 (Kebutuhan) dan M2 (Distribusi). Data sintetis/fiktif.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <svg class="bg-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="#0b6b4f" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#c8a24a" stop-opacity="0.10"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#g1)" d="M0,160 C120,120 240,60 360,80 C480,100 600,200 720,186 C840,172 960,80 1080,74 C1200,68 1320,140 1440,120 L1440,0 L0,0 Z"/>
+      <!-- sawah/terrace motif -->
+      <g stroke="#0b6b4f" stroke-opacity="0.13" stroke-width="1.2" fill="none">
+        <path d="M0,250 C180,220 260,270 420,245 C580,220 700,280 860,255 C1020,230 1180,275 1440,240"/>
+        <path d="M0,280 C180,255 260,300 420,278 C580,255 700,305 860,285 C1020,262 1180,300 1440,272"/>
+        <path d="M0,310 C180,290 260,325 420,308 C580,290 700,330 860,315 C1020,295 1180,325 1440,305"/>
+      </g>
+      <g fill="#0b6b4f" fill-opacity="0.10">
+        <ellipse cx="180" cy="120" rx="90" ry="28"/>
+        <ellipse cx="980" cy="95" rx="120" ry="32"/>
+        <ellipse cx="1260" cy="150" rx="80" ry="24"/>
+      </g>
+    </svg>
+  </div>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Simulasi UAS &bull; Data Sintetis/Fiktif
+      </div>
+      <p class="eyebrow">Kelompok K15 &middot; C++17 &middot; Demo Web Statis</p>
+      <h1>Optimalisasi <span class="gold">Distribusi Pupuk</span></h1>
+      <p class="hero-lead">Prioritas distribusi dihitung dari <strong>M1 (Kebutuhan)</strong> dan <strong>M2 (Distribusi)</strong> dengan rumus final <code>S = 0,50 &times; M1 + 0,50 &times; M2</code>. Demo ini memakai 30 record CSV asli dan logika yang mencerminkan implementasi C++17.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btnHitung">Hitung Skor &amp; Ranking</button>
+        <button class="btn btn-ghost" id="btnReset">Muat Ulang Dataset (30)</button>
+        <a class="btn btn-ghost" href="#tabel-data">Lihat Data</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><div class="stat-num" id="statTotal">30</div><div class="stat-label">Total record</div></div>
+        <div class="stat"><div class="stat-num" id="statValid">30</div><div class="stat-label">VALID</div></div>
+        <div class="stat"><div class="stat-num" id="statExcluded">0</div><div class="stat-label">Dikecualikan</div></div>
+        <div class="stat"><div class="stat-num" id="statTop">-</div><div class="stat-label">Prioritas #1</div></div>
+      </div>
+    </div>
+    <div class="hero-wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#f6f8f5" d="M0,40 C160,80 320,90 480,70 C640,50 800,0 960,20 C1120,40 1280,90 1440,60 L1440,90 L0,90 Z"/>
+      </svg>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="notice card-soft">
+      <div class="notice-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#0b6b4f" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#0b6b4f" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <strong>Catatan transparansi.</strong> Ini demo web statis (HTML/CSS/JavaScript) untuk tampilan dan uji logika. Implementasi algoritma utama yang dikumpulkan adalah <strong>C++17 console</strong>. GitHub Pages hanya meng-host file statis (bukan eksekusi binary/backend C++). Rumus/bobot/rubrik adalah simulasi UAS, <em>bukan</em> rekomendasi pemupukan/dosis nyata.
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">Manajemen Data</p>
+            <h2>Tambah / Ubah Record</h2>
+          </div>
+          <span class="pill">CRUD + Validasi</span>
+        </div>
+        <form id="formRecord" class="form-grid" autocomplete="off">
+          <label><span>ID</span><input id="f_id" name="id" placeholder="mis. K15-031" required></label>
+          <label><span>Nama lokasi</span><input id="f_nama" name="nama_lokasi" placeholder="Desa Fiktif ..." required></label>
+          <label><span>Kebutuhan pupuk (kg/periode)</span><input id="f_kebutuhan" name="kebutuhan_pupuk_kg" type="number" step="any" min="0" placeholder="contoh: 500"></label>
+          <label><span>Luas lahan (ha)</span><input id="f_luas" name="luas_lahan_ha" type="number" step="any" min="0" placeholder="contoh: 2.5"></label>
+          <label><span>Tahap pertumbuhan</span>
+            <select id="f_tahap" name="tahap_pertumbuhan">
+              <option value="awal">awal</option>
+              <option value="vegetatif">vegetatif</option>
+              <option value="generatif">generatif</option>
+              <option value="pascapanen">pascapanen</option>
+            </select>
+          </label>
+          <label><span>Stok pupuk (kg)</span><input id="f_stok" name="stok_pupuk_kg" type="number" step="any" min="0" placeholder="contoh: 200"></label>
+          <label><span>Jarak distribusi (km)</span><input id="f_jarak" name="jarak_km" type="number" step="any" min="0" placeholder="contoh: 10"></label>
+          <label><span>Urgensi (level 0–4)</span>
+            <select id="f_urgensi" name="urgensi_level">
+              <option value="0">0 (0)</option><option value="1">1 (25)</option><option value="2">2 (50)</option><option value="3">3 (75)</option><option value="4">4 (100)</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSimpan">Tambah Record</button>
+            <button type="button" class="btn btn-secondary" id="btnBatalEdit" style="display:none">Batal Edit</button>
+            <button type="button" class="btn btn-ghost" id="btnUndo">Undo (Stack LIFO)</button>
+          </div>
+          <p class="form-hint" id="formHint">Field kosong/invalid akan ditandai <code>DATA_INCOMPLETE</code>/<code>INVALID</code> dan dikecualikan dari ranking.</p>
+        </form>
+        <div id="formMsg" class="msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">Pencarian &amp; Kendali</p>
+            <h2>Cari / Urutkan</h2>
+          </div>
+          <span class="pill pill-gold">Linear Search &amp; Selection Sort</span>
+        </div>
+        <div class="control-group">
+          <label class="label-block"><span>Cari berdasarkan ID (Linear Search)</span>
+            <div class="row">
+              <input id="qId" placeholder="contoh: K15-013">
+              <button class="btn btn-secondary" id="btnCariId" type="button">Cari ID</button>
+            </div>
+          </label>
+          <label class="label-block"><span>Cari nama lokasi mengandung (Linear Search)</span>
+            <div class="row">
+              <input id="qNama" placeholder="contoh: pesisir">
+              <button class="btn btn-secondary" id="btnCariNama" type="button">Cari Nama</button>
+            </div>
+          </label>
+          <label class="label-block"><span>Urutkan tabel (Selection Sort manual)</span>
+            <div class="row">
+              <select id="sortKey">
+                <option value="ranking">Prioritas ranking (S desc, M1 desc, defisit desc, ID asc)</option>
+                <option value="defisit">Defisit kebutuhan desc (ID asc)</option>
+                <option value="id">ID asc</option>
+                <option value="jarak">Jarak asc (COST)</option>
+              </select>
+              <button class="btn btn-secondary" id="btnSort" type="button">Urutkan</button>
+            </div>
+          </label>
+          <div class="row row-wrap">
+            <button class="btn btn-ghost" id="btnTampilSemua" type="button">Tampilkan Semua</button>
+            <button class="btn btn-ghost" id="btnHanyaValid" type="button">Hanya VALID</button>
+            <button class="btn btn-ghost" id="btnHanyaExcluded" type="button">Hanya Dikecualikan</button>
+          </div>
+        </div>
+        <div class="mini-log">
+          <div class="mini-log-head"><span>Riwayat aksi (Stack LIFO, maks 64)</span><span class="muted" id="stackCount">0 item</span></div>
+          <ul id="stackList" class="stack-list"><li class="muted">Belum ada aksi.</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="tabel-data">
+      <div class="card-head">
+        <div>
+          <p class="card-kicker">Dataset</p>
+          <h2>Data Kandidat Lokasi (30 Record Sintetis)</h2>
+          <p class="card-sub">Sumber: <code>data/dataset_synthetic.csv</code> (seed 42, fiktif). Status dihitung otomatis: <code>VALID</code> / <code>DATA_INCOMPLETE</code> / <code>INVALID</code>.</p>
+        </div>
+        <div class="head-meta"><span class="pill" id="tableCount">30 baris</span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="mainTable">
+          <thead>
+            <tr>
+              <th>#</th><th>ID</th><th>Nama Lokasi</th><th>Kebutuhan (kg)</th><th>Luas (ha)</th><th>Tahap</th><th>Stok (kg)</th><th>Jarak (km)</th><th>U</th><th>Defisit</th><th>Rasio</th><th>M1</th><th>M2</th><th>Skor Akhir</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">Hasil Perhitungan</p>
+            <h2>Ranking Prioritas (VALID saja)</h2>
+            <p class="card-sub">Selection Sort manual: skor akhir desc, M1 desc, defisit desc, ID asc. Record non-VALID dikecualikan.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact" id="rankTable">
+            <thead><tr><th>Rank</th><th>ID</th><th>Nama Lokasi</th><th>M1</th><th>M2</th><th>Skor Akhir</th></tr></thead>
+            <tbody id="rankBody"><tr><td colspan="6" class="muted">Klik "Hitung Skor &amp; Ranking" untuk melihat hasil.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">Transparansi</p>
+            <h2>Record Dikecualikan &amp; Ringkasan</h2>
+            <p class="card-sub">Alasan <code>DATA_INCOMPLETE</code>/<code>INVALID</code> ditampilkan apa adanya (bukan skor 0).</p>
+          </div>
+        </div>
+        <div id="excludedBox" class="excluded-box">
+          <p class="muted">Belum ada perhitungan.</p>
+        </div>
+        <div class="formula-box">
+          <h3>Formula (sesuai C++17)</h3>
+          <ul>
+            <li><strong>M1</strong> = 0,50&times;skor_kebutuhan + 0,30&times;skor_luas + 0,20&times;skor_tahap</li>
+            <li><strong>M2</strong> = 0,50&times;skor_rasio + 0,30&times;skor_jarak + 0,20&times;skor_urgensi</li>
+            <li><strong>Final</strong> S = 0,50&times;M1 + 0,50&times;M2</li>
+            <li>BENEFIT: 100&times;(x-min)/(max-min). COST: 100&times;(max-x)/(max-min). max==min &rarr; 50.</li>
+            <li>Tahap: awal=60, vegetatif=100, generatif=80, pascapanen=0. Urgensi: level&times;25.</li>
+            <li>Defisit = max(kebutuhan-stok,0). Rasio = stok/kebutuhan (kebutuhan&lt;=0 &rarr; INVALID).</li>
+            <li>Normalisasi min/max dihitung pada himpunan record <strong>VALID</strong> dataset aktif.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-brand">K15 &middot; Optimalisasi Distribusi Pupuk</div>
+          <p>Demo web statis simulasi UAS. Data sintetis/fiktif (seed 42). Bukan rekomendasi pemupukan nyata.</p>
+        </div>
+        <div class="footer-meta">
+          <span>HTML/CSS/JS statis</span>
+          <span>Algoritma utama: C++17</span>
+          <span id="footerStatus">URL: NOT VERIFIED</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
